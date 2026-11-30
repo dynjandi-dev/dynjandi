@@ -14,7 +14,7 @@ import { waitFor } from "./support/wait.js";
 // Expected values come from packages/spec/openapi.yaml and the plan, never from the code under test:
 // - messages and statuses: the spec's `POST /upload` 400/401/413/500 and `GET /files/{id}` 401/404 descriptions,
 //   and its "Errors" section (every error is `{ "error" }` with `Cache-Control: no-store`);
-// - keys: D1 (`X-Project-Key`, the deprecated alias `X-Public-Key`, empty is absent, differing values are 400);
+// - keys: `X-Project-Key` only (`X-Public-Key` is no key and is ignored beside it), empty is absent;
 // - 201 body `{ file, id, url: "/<id>", focalX, focalY }` and the FileRecord shape: the spec's UploadResponse and
 //   FileRecord, with `source: "upload"` (its example) and `createdAt` an ISO 8601 UTC date-time in
 //   the live service's form, whole seconds and `.000Z` (dev's own deliberate format, so pinning its width is intended);
@@ -260,19 +260,23 @@ describe("project key (D1)", () => {
       expect(await response.json()).toEqual({ error: "Missing X-Project-Key" });
     });
 
-    it.each(["X-Project-Key", "X-Public-Key"])(
-      "is 401 Invalid project key for a wrong %s",
-      async (header) => {
-        const response = await send({ [header]: "nope" });
-        expectError(response, 401);
-        expect(await response.json()).toEqual({ error: "Invalid project key" });
-      },
-    );
+    it("is 401 Invalid project key for a wrong X-Project-Key", async () => {
+      const response = await send({ "X-Project-Key": "nope" });
+      expectError(response, 401);
+      expect(await response.json()).toEqual({ error: "Invalid project key" });
+    });
 
-    it("is 400 when the two headers differ", async () => {
-      const response = await send({ "X-Project-Key": KEY, "X-Public-Key": "other" });
-      expectError(response, 400);
-      expect(await response.json()).toEqual({ error: "X-Project-Key and X-Public-Key differ" });
+    it("is 401 Missing X-Project-Key for the former X-Public-Key alone", async () => {
+      const response = await send({ "X-Public-Key": KEY });
+      expectError(response, 401);
+      expect(await response.json()).toEqual({ error: "Missing X-Project-Key" });
+    });
+
+    it("lets X-Project-Key decide when the two headers differ", async () => {
+      expect((await send({ "X-Project-Key": KEY, "X-Public-Key": "other" })).status).not.toBe(401);
+      const response = await send({ "X-Project-Key": "nope", "X-Public-Key": KEY });
+      expectError(response, 401);
+      expect(await response.json()).toEqual({ error: "Invalid project key" });
     });
 
     it("does not read a key of the wrong case as the key", async () => {
@@ -280,13 +284,14 @@ describe("project key (D1)", () => {
       expect((await response.json()) as unknown).toEqual({ error: "Invalid project key" });
     });
 
-    it("accepts the deprecated X-Public-Key alone, and both when equal", async () => {
-      expect((await send({ "X-Public-Key": KEY })).status).not.toBe(401);
+    it("accepts both headers when equal", async () => {
       expect((await send({ "X-Project-Key": KEY, "X-Public-Key": KEY })).status).not.toBe(401);
     });
 
-    it("reads an empty header as absent beside a real one", async () => {
-      expect((await send({ "X-Project-Key": "", "X-Public-Key": KEY })).status).not.toBe(401);
+    it("reads an empty X-Project-Key as absent, even beside a real X-Public-Key", async () => {
+      const response = await send({ "X-Project-Key": "", "X-Public-Key": KEY });
+      expectError(response, 401);
+      expect(await response.json()).toEqual({ error: "Missing X-Project-Key" });
     });
   });
 
@@ -554,12 +559,12 @@ describe("GET /files/{id}", () => {
     });
   });
 
-  it("works with the deprecated X-Public-Key", async () => {
+  it("does not read the former X-Public-Key", async () => {
     const { id } = await uploadOk();
     const response = await fetch(`${running.url}/files/${id}`, {
       headers: { "X-Public-Key": KEY },
     });
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(401);
   });
 
   it.each([

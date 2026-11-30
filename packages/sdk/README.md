@@ -36,6 +36,9 @@ Earlier versions took `createClient({ publicKey })`. That option still works, bu
 sent as `X-Project-Key` exactly like `projectKey`. Rename it to `projectKey`. Passing both options, neither,
 or an empty key throws a `DynjandiError` with status `0`.
 
+**Versions before 0.2.0 must be upgraded.** They send the key as `X-Public-Key`, which the service no longer
+reads, so their `upload()` (and `getFile()`, added in 0.1.1) fails with `401 Missing X-Project-Key`. `url()` is unaffected.
+
 `ClientOptions` is now a union of the two key options, which changes how it composes. An
 `interface X extends ClientOptions` no longer compiles: write `type X = ClientOptions & { … }`. `Omit` and
 `Pick` are not distributive over a union, so `Omit<ClientOptions, "fetch">` loses which key is required and

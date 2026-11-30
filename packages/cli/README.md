@@ -337,14 +337,13 @@ it. Once the image is public, no sign-in is needed.
 ### The project key
 
 `POST /upload` and `GET /files/{id}` need the project key, as the live service does. The default is
-`dynjandi-local`; `--project-key <key>` replaces it. The server reads it from `X-Project-Key`, or from the
-deprecated `X-Public-Key`, and treats an empty header as absent.
+`dynjandi-local`; `--project-key <key>` replaces it. The server reads it from `X-Project-Key` only, as the
+service does, and treats an empty header as absent. It does not read `X-Public-Key`, the key's former header.
 
 | Request | Answer |
 |---|---|
-| no key, or an empty one | `401 {"error":"Missing X-Project-Key"}` |
+| no key, or an empty one, or only `X-Public-Key` | `401 {"error":"Missing X-Project-Key"}` |
 | any other key | `401 {"error":"Invalid project key"}` |
-| both headers, with different values | `400 {"error":"X-Project-Key and X-Public-Key differ"}` |
 
 The key opens a server on your own machine that holds your own files, so the ready line prints the default key.
 A key you pass with `--project-key` is never printed, on standard output or standard error.
