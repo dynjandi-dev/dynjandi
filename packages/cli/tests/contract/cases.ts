@@ -193,13 +193,14 @@ export function apiCases(target: Target, fixture: () => Promise<Uploaded>): Cont
         ),
     },
     {
-      // Section 8 (D1): *Authentication*, "Sending both headers with different values is 400".
-      name: "POST /upload with two different keys is 400 X-Project-Key and X-Public-Key differ",
+      // *Authentication*: "a request with only `X-Public-Key` is 401". The value is not the key, so nothing is
+      // stored whether or not a service still reads the header; the message says it was not read.
+      name: "POST /upload with only X-Public-Key is 401 Missing X-Project-Key",
       run: async () =>
         expectError(
-          await post(target, form(png), keyed(target, { "X-Public-Key": "something-else" })),
-          400,
-          "X-Project-Key and X-Public-Key differ",
+          await post(target, form(png), { "X-Public-Key": "not-the-key" }),
+          401,
+          "Missing X-Project-Key",
         ),
     },
     {
@@ -268,12 +269,22 @@ export function apiCases(target: Target, fixture: () => Promise<Uploaded>): Cont
         ),
     },
     {
-      name: "GET /files/{id} with two different keys is 400 X-Project-Key and X-Public-Key differ",
+      name: "GET /files/{id} with only X-Public-Key is 401 Missing X-Project-Key",
+      run: async () =>
+        expectError(
+          await getFile(target, unknownId, { "X-Public-Key": target.projectKey }),
+          401,
+          "Missing X-Project-Key",
+        ),
+    },
+    {
+      // *Authentication*: "when both headers are sent, `X-Project-Key` decides". A 404 is the read past the key.
+      name: "GET /files/{id} with two different keys is decided by X-Project-Key: 404 File not found",
       run: async () =>
         expectError(
           await getFile(target, unknownId, keyed(target, { "X-Public-Key": "something-else" })),
-          400,
-          "X-Project-Key and X-Public-Key differ",
+          404,
+          "File not found",
         ),
     },
     {

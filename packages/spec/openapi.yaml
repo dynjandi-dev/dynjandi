@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Dynjandi API
-  version: 0.3.1
+  version: 0.4.0
   summary: Upload images to Dynjandi, read a stored file back, and address variants by URL.
   license:
     name: MIT
@@ -31,9 +31,9 @@ info:
     it can upload to the project and use up its storage. Use it from your server, never in a web page
     or app. It is checked on every request: a missing key is `401`, an unknown key is `401`.
 
-    `X-Public-Key` is the key's former header name. It is a deprecated alias that the service still
-    accepts, with the same meaning. Sending both headers with different values is `400`
-    (`X-Project-Key and X-Public-Key differ`). New clients send `X-Project-Key` only.
+    `X-Public-Key` was the key's former header name. The service no longer reads it: a request with
+    only `X-Public-Key` is `401` (`Missing X-Project-Key`), and when both headers are sent,
+    `X-Project-Key` decides and `X-Public-Key` is ignored. Send `X-Project-Key` only.
 
     ## Relative URLs
 
