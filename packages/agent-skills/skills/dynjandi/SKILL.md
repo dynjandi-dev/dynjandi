@@ -136,7 +136,8 @@ to `projectKey`. Passing both, neither, or an empty key throws a `DynjandiError`
 `ClientOptions` became a union, so `interface X extends ClientOptions` no longer compiles
 ([SDK, migrating](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/sdk/README.md#migrating-from-publickey)).
 The header `X-Public-Key` is no longer read by the service (a request with only that header is `401`), so send
-`X-Project-Key` only ([spec](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/spec/openapi.yaml)).
+`X-Project-Key` only. SDK 0.1.x sends `X-Public-Key`, so an app on it gets `401 Missing X-Project-Key` from
+`upload` (and `getFile`, from 0.1.1): upgrade to 0.2.0 or later, which sends `X-Project-Key` for either option ([spec](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/spec/openapi.yaml)).
 
 ## 7. Where the docs are
 
