@@ -8,6 +8,12 @@ names the tracker. Every step in that file holds; this says what changes.
 Read [`context/tracking.md`](../../../context/tracking.md) first. This command still writes nothing and
 still ends with exactly one next action.
 
+**Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
+and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
+that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
+leave the description in the body as you found it, and take *has a plan* from its own row, never the
+body.
+
 | Above | Becomes |
 |---|---|
 | step 1's `roadmap.md` | the open issues carrying the backlog label |

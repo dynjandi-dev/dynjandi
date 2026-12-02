@@ -266,8 +266,17 @@ Under the cap: re-brief with the prior implementation and the validator's feedba
 summarise or paraphrase it** — plus the instruction to address only the failing items, refactor nothing
 that passes, and expand no scope. Then re-run the same gate.
 
+**An earlier phase's defect is a failing item, wherever its fix lies.** A path outside this phase's
+**Files:** line is in scope for that fix and nothing else, and it joins the phase's diff for the overlap
+test in [`parallel.md`](parallel.md), which already reads real diffs.
+
 **An old defect step 9's sort promoted never reaches the cap.** If one loop does not settle it, back its
 edit out and give it its kind's end, and the verdict stands on the rest.
+
+**A test-only fix never reaches the cap either.** At the cap, a blocking item whose whole fix adds or
+tightens a test, one targeted edit with no line outside the tests, is made in-host: re-run Gate 1, then have
+the same reviewer confirm that edit alone. Once per gate, per phase. A test that fails because the code is
+wrong is not test-only. If the confirmation does not pass, the cap stands.
 
 At the cap: **close the row to `blocked` with the reason in its Note — before you escalate**, not after.
 A phase whose verification cannot pass is blocked by definition. Then hand back to the user with the
@@ -368,7 +377,8 @@ The flag is permission to continue, not an instruction to finish. **Stop after t
 report, and name the line that stopped you**, when:
 
 - it closed `blocked`, or stayed `in progress` because only part of its scope landed
-- a gate hit its two-loop cap — step 10 has already written the `blocked` row and escalated
+- a gate's two-loop cap stood, its test-only fix included — step 10 has already written the `blocked` row
+  and escalated
 - step 5's disagreement holds for the next phase: the ledger's claim contradicts the repo
 - nothing is runnable: the lowest phase that is not `done` has a `Depends on` that is not `done`
 - **every phase is `done`** → say so and name `/feature-close`, exactly as step 13 does

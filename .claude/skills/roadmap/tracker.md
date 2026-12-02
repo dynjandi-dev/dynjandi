@@ -9,6 +9,12 @@ Read [`context/tracking.md`](../../../context/tracking.md) first — it names th
 and its table is the only place the tracker's own vocabulary appears. The tier model does not change; the
 backlog is a set of issues rather than a file.
 
+**Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
+and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
+that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
+leave the description in the body as you found it, and take *has a plan* from its own row, never the
+body.
+
 | Above | Becomes |
 |---|---|
 | read `context/roadmap.md` | list the open issues carrying the backlog label |
@@ -17,7 +23,7 @@ backlog is a set of issues rather than a file.
 | set **Doc:** | nothing — a plan is the observation that the issue body holds a phase ledger |
 | the entry's `Size:` field | a `Size:` line in the body, joined by a `Priority:` line |
 | check `context/history.md` for a dropped idea | search **closed** issues; *closed as not planned* is the dropped case, and its closing comment is the reason |
-| the print's **name** | the issue's number and title |
+| the print's **name** | the issue's reference and title |
 | the print's `pending` / `active` **marker** | the assignee — assigned is being worked, unassigned is not |
 | the print's **Doc** field | nothing to print; *has a plan* is read off the body, and the shape below says how |
 | the print's *nothing is `active`* | no issue carrying the backlog label is assigned |

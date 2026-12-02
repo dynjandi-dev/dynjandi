@@ -120,7 +120,10 @@ privateRanges.addSubnet("172.16.0.0", 12);
 privateRanges.addSubnet("192.168.0.0", 16);
 privateRanges.addSubnet("127.0.0.0", 8); // loopback
 privateRanges.addSubnet("169.254.0.0", 16); // link-local — cloud metadata lives at 169.254.169.254
+privateRanges.addSubnet("0.0.0.0", 8); // "this network" — 0.0.0.0 connects to loopback
+privateRanges.addSubnet("100.64.0.0", 10); // CGNAT, often internal in a cloud VPC
 privateRanges.addSubnet("::1", 128, "ipv6");
+privateRanges.addAddress("::", "ipv6"); // unspecified — connects to loopback too
 privateRanges.addSubnet("fc00::", 7, "ipv6"); // unique local
 privateRanges.addSubnet("fe80::", 10, "ipv6"); // link-local
 
@@ -142,9 +145,22 @@ async function fetchExternal(raw: string, hops = 3): Promise<Response> {
   const url = await assertPublicUrl(raw);
   const res = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(5000) });
   const location = res.headers.get("location");
-  if (!location) return res;
+  // A `201` carries a `Location` too, and it is not a hop
+  if (res.status < 300 || res.status > 399 || !location) return res;
   if (hops === 0) throw new ValidationError("Too many redirects");
   return fetchExternal(new URL(location, url).href, hops - 1);
+}
+
+// The timeout bounds the wait, not the size — read the body through this, never `res.text()`
+async function readCapped(res: Response, maxBytes = 1_000_000): Promise<Buffer> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of res.body ?? []) {
+    size += chunk.byteLength;
+    if (size > maxBytes) throw new ValidationError("Response too large");
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
 }
 ```
 

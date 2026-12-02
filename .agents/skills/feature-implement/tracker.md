@@ -10,6 +10,12 @@ checkpoint, both gates, the loopback cap, the refusal to mark `done` on a self-r
 the same table it always was.** What changes is that the table lives in the issue body, plus two mechanisms
 that exist because more than one agent can be running.
 
+**Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
+and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
+that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
+leave the description in the body as you found it, and take *has a plan* from its own row, never the
+body. The ledger is where its own rows say.
+
 | Above | Becomes |
 |---|---|
 | the `active` marker | the issue's assignee |

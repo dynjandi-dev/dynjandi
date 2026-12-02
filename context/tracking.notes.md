@@ -47,7 +47,7 @@ Under the tracker answer, fill in its three parameters and check its one optiona
   `**Types:**` line. The workflow sets a type and never reads one.
 
 Everything else in that subsection — the primitive table, the planned label, priority, `blocked by`, and
-what the body's ceiling costs when it is reached — is live prose and stays as it is, except the two rows
+what the body's ceiling costs when it is reached — is live prose and stays as it is, except the three rows
 below.
 
 ### How an issue is referenced, and how a change closes one
@@ -71,8 +71,16 @@ makes every commit link to whatever issue or pull request on the forge carries t
   fires nowhere else, so a change that is never merged, and every *not planned* close, is closed by the
   skill directly.
 - **A command** — `verk close <n> --reason completed`, and the one for *not planned* beside it. The skills
-  run it once the change is committed and never write a keyword. Name both: `/feature-close --dropped`
-  needs the second.
+  never write a keyword, and run it once the change is committed — **or, where the agent opened a pull
+  request, name it there to run on merge.** Name both: `/feature-close --dropped` needs the second.
+
+### Where a plan is written and read
+
+Shipped as **the issue body**, which the plan replaces. A tracker with a field of its own for the plan
+names it and how to write and read it — verk's is `verk edit <n> --plan-file -` and `verk show <n> --plan`
+— and the body stays the description and the owner's notes. **Say whether a write is guarded by a
+version**: a write refused because the plan moved is re-read and redone, never forced. Rewrite *whether a
+feature has a plan* and the ledger rows to match, so nothing reads a plan's presence off the body.
 
 ## How much a plan may hold
 

@@ -8,6 +8,12 @@ names the tracker. Every step in that file holds; this says what changes.
 Read [`context/tracking.md`](../../../context/tracking.md) first. The steps above hold — pick, check,
 research, write, report — and only where the plan lands changes.
 
+**Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
+and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
+that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
+leave the description in the body as you found it, and take *has a plan* from its own row, never the
+body. A guarded write refused because the plan moved since you read it is re-read and redone.
+
 | Above | Becomes |
 |---|---|
 | `/feature-plan "<name>"` | `/feature-plan <issue>`, in a form *how an issue is referenced* accepts — GitHub's `#<n>` where that row is absent, said once with `/onboard` named. The issue is the name under this answer |
