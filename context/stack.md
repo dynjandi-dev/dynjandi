@@ -37,6 +37,10 @@ is a `devDependency`. The design is in issue #4.
 | Storage | None |
 | Hosting | GitHub Pages serves `packages/checker`'s page at `https://dynjandi-dev.github.io/dynjandi/`, deployed by `pages.yml` once a person sets the repo's Pages source to "GitHub Actions"; nothing else is deployed from here. `@dynjandi/sdk` is published to npm: its first version by hand, every later one by `publish.yml`; `@dynjandi/cli` the same way through `publish-cli.yml` (its first version, `0.1.0`, by hand on 2026-11-20); `@dynjandi/focal-picker` is not published yet |
 
+## Audience
+
+> **Public.** The accessibility standard applies as written.
+
 ## Layout
 
 ```
