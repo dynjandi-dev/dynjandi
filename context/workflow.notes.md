@@ -92,6 +92,13 @@ catches a fraction of the first and none of the rest. Neither gap was a missing 
 already said accessibility was part of done — so the fix is a question asked out loud, with *none of these*
 a legitimate answer and silence not one.
 
+**How far that row reaches is the project's answer, because the vendored standard gives one answer
+everywhere.** *Not optional* is right for a product and wrong for a tool three people use. The question is
+who the users are, not how strict to be. A dial would be a severity scale under another name, and every
+agent would read it differently. The floor stays under *private* because it costs almost nothing. What
+goes is the work past it. The end-to-end browser pass does not move: it proves the feature works, and
+that is owed to any audience.
+
 ### An expected value has a source, and it is never the code under test
 
 The gates had no opinion about where an expectation came from. A test that asserts whatever the function
@@ -208,6 +215,11 @@ for a change that broke a check the project owns.
 Gate 2's cap of two loops is what makes the loop converge instead of spin, and the row is written before the
 escalation because the conversation ends and the ledger does not — a run that escalates without writing the
 row leaves the next session nothing to read.
+
+**A test-only fix is made past the cap** because *a defect this work put there blocks* sends every missing
+test to the loopback, and a reviewer reading a fixed diff finds a narrower gap each round. Stopping a phase
+for one assertion costs a hand-back and a re-run to buy nothing the in-host edit does not. The edit cannot
+change behaviour, the reviewer still confirms it, and it runs once, so the loop still converges.
 
 ## What happens to a defect the gate found
 

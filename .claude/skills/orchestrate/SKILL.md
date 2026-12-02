@@ -150,6 +150,11 @@ expand no scope.
 **An old defect step 4's sort promoted never reaches the cap.** If one loop does not settle it, back its
 edit out and give it its kind's end, and the verdict stands on the rest.
 
+**A test-only fix never reaches the cap either.** At the cap, a blocking item whose whole fix adds or
+tightens a test, one targeted edit with no line outside the tests, is made in-host: re-run Gate 1, then have
+the same reviewer confirm that edit alone. Once per gate. A test that fails because the code is wrong is not
+test-only. If the confirmation does not pass, the cap stands.
+
 At the cap: **stop and hand back.** This command has no ledger to write a `blocked` row into, so the record
 is the working tree plus the report: leave the change exactly where it is, uncommitted, and say what failed,
 what was tried, and what the last feedback was. **If the work is still worth doing, it is a bug** — file it
@@ -191,7 +196,7 @@ step somebody has to remember, which is the whole reason this command takes an i
 
 - **A keyword** → put it in the commit message, the same way `/feature-close` puts it in a pull request
   body. Where the row is absent, it is GitHub's `Closes #<n>`.
-- **A command** → run it once the commit exists, and write no keyword.
+- **A command** → run it once the commit exists, and write no keyword — **except under `--pr`**; see step 7.
 
 **From several issues, close each one**: a whole keyword per issue, or the command once per issue.
 
@@ -219,8 +224,9 @@ request, and the review answered** — the last of those is step 8 and
 not*.
 
 **The body is this run's report** — step 9's content, which is the only description of the change that
-exists. Run from an issue, step 6's close is already made: a keyword in the commit closes it on merge
-whichever text the forge reads, so the body does not repeat it, and a command ran after the commit.
+exists. Run from an issue, a keyword in step 6's commit closes it on merge whichever text the forge
+reads, so the body does not repeat it. **A command is not run**: the body and the report name it, per
+issue, as the line to run on merge — any earlier closes the issue ahead of its fix.
 
 ### It cannot invent a branch
 
@@ -241,9 +247,10 @@ stopped you**, when:
 
 - **step 1 refuses the scope.** A flag is not a reason to admit work that is not commit-sized, that a
   roadmap entry already covers, or that arrived carrying the backlog label.
-- **Gate 1 does not come back clean, or Gate 2's verdict is `FAIL` on its last allowed loop.** Nothing is
-  committed and nothing is pushed: a pull request is where finished work goes to be read by a person, not
-  where unfinished work goes to be verified. Step 5's handback is unchanged — the change stays in the tree.
+- **Gate 1 does not come back clean, or Gate 2 still says `FAIL` once step 5's cap and its test-only fix
+  are spent.** Nothing is committed and nothing is pushed: a pull request is where finished work goes to be
+  read by a person, not where unfinished work goes to be verified. Step 5's handback is unchanged — the
+  change stays in the tree.
 - **the push will not fast-forward**, or the repository has no remote to push to.
 
 **Step 2's release-note ask still happens.** The level is a judgment and `release.md` has it confirmed

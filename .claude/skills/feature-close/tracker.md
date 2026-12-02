@@ -8,6 +8,12 @@ names the tracker. Every step in that file holds; this says what changes.
 Read [`context/tracking.md`](../../../context/tracking.md) first. **The refusal is unchanged** — every
 phase finished — and so is everything about pushing.
 
+**Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
+and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
+that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
+leave the description in the body as you found it, and take *has a plan* from its own row, never the
+body.
+
 | Above | Becomes |
 |---|---|
 | resolve from `roadmap.md` | resolve from the issues carrying the backlog label |
@@ -18,7 +24,7 @@ phase finished — and so is everything about pushing.
 | rewrite the document header | nothing — a closed issue does not claim to be open |
 | the reference sweep | **nothing to sweep.** No path changed, so no link broke |
 | the plan's §9, read out of the document | **unchanged** — §9 is a section of the body, and the body is the plan |
-| answered or waived, written into the item | a body edit like any other |
+| answered or waived, written into the item | a read-modify-write of the plan, guarded by the tracker's version where it has one |
 | the why names the filed issue | the closing comment names it, by its reference — both issues are in one tracker, so it is a reference rather than a path |
 | delete `context/notes.md` | **unchanged** — it is a file in a working tree under either answer, and it is deleted the same way |
 
@@ -34,11 +40,17 @@ when is this section's.** Where that row is absent, the answer is GitHub's keywo
 once and name `/onboard`. Name the issue in the form *how an issue is referenced* gives, wherever this
 command writes it.
 
-**Where the close is a command, run it here, once what this command writes is committed** — the one for
-*completed*, or for *not planned* under `--dropped` — whatever `git.md` says, and put no keyword in the
-pull request. Nothing else will run it. Every phase is already committed, which is what the refusal
-checked; **where the user commits, hand the command over with the change** rather than closing ahead of
-their commit.
+**Where the close is a command, it runs when a keyword would fire: once the change reaches the default
+branch.** Put no keyword anywhere, and nothing else will run it.
+
+- **[`context/git.md`](../../../context/git.md) says the agent pushes and opens a pull request** → run
+  nothing here. Name the command in the pull request body, as the line to run once it merges, and again
+  in the report. Run on commit, it closes the issue ahead of an unmerged fix.
+- **Anything else** → run it here, once what this command writes is committed. Every phase is already
+  committed, which is what the refusal checked; **where the user commits, hand the command over with the
+  change** rather than closing ahead of their commit.
+
+`--dropped` runs the *not planned* one here under every answer, as below.
 
 **Where it is a keyword and [`context/git.md`](../../../context/git.md) says the agent pushes and opens a
 pull request**, put it in the pull request body and let the merge close it. The close then rides the same

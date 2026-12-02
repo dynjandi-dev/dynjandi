@@ -37,10 +37,11 @@ Read [`context/workflow.md`](../../../context/workflow.md) for the tier model.
 | [`context/git.md`](../../../context/git.md) | who commits, where work lands, whether it is pushed, what a pull request carries, and at what granularity |
 | [`context/tracking.md`](../../../context/tracking.md) | where the backlog, the plans and the phase ledgers live |
 | [`context/release.md`](../../../context/release.md) | what a change here announces and to whom, what records a note, and how often |
-| [`context/stack.md`](../../../context/stack.md) | runtime, layout, conventions, and the index of where this project documents itself |
+| [`context/stack.md`](../../../context/stack.md) | runtime, audience, layout, conventions, and the index of where this project documents itself |
 | [`AGENTS.md`](../../../AGENTS.md) | pruned, on confirmation, of what moved into those six. The region between the `ai-workflow` markers is never touched |
 
-Show every proposed edit before writing it, and **do not commit.** The user reviews and commits.
+Show every proposed edit before writing it, and **do not commit.** The user reviews and commits. One write
+is not a file: Step 4 offers to change the GitHub repository's merge settings, and runs that only on a yes.
 
 ## Step 1 — Adopt what the repository already says
 
@@ -237,8 +238,20 @@ they did, and this is the one moment to correct that.
   in the tree with that shape — a plan's ledger is edited in place rather than appended to, so a union
   merge there would resurrect rows instead of resolving them.
 
+**Then, where a pull request is in that answer and the remote is GitHub, offer the merge settings.** A new
+repository allows all three merge methods and keeps every branch after its merge. The bundled
+`tooling/ci.md` asks for squash merges and for branches deleted after merge, and the repository holds both
+settings, so no file here can. Read the four that decide it: `allow_squash_merge`, `allow_merge_commit`,
+`allow_rebase_merge` and `delete_branch_on_merge`. Where they already read true, false, false and true, say
+so in a line. Where they do not, show what they are and offer to set them to that.
+
+**It changes the repository, not the tree**, so there is no diff to show. Ask for it by name, run it only on
+a yes, and read the settings back afterwards. A setting somebody turned off on purpose, or a rule Step 1
+found, wins. If the change is refused because the user is not an admin, say so and give them the command.
+
 Then **say plainly what is not being decided**: nothing in this workflow merges a pull request, deletes a
-branch, or removes a worktree, under any answer above.
+branch, or removes a worktree, under any answer above. With `delete_branch_on_merge` on, GitHub deletes the
+branch when somebody merges, and the workflow still does not.
 
 If Step 1 turned up an existing rule about committing, branching or pushing, quote it here and let it win
 unless the user says otherwise. Prose someone wrote about their own repository beats a default.
@@ -352,8 +365,9 @@ answer's vocabulary. Under the working-tree answer that subsection is deleted in
    shipped with GitHub's answer. On GitHub, confirm them and move on. **Where the tracker is not the
    forge, ask for both**: the reference a commit writes and the forms a command accepts, and whether the
    close is a keyword the forge acts on or a command — one for *completed* and one for *not planned*. The
-   alternatives are in [`context/tracking.notes.md`](../../../context/tracking.notes.md). **Where the rows
-   are absent**, an install from before they shipped, write them from that file and say you did.
+   alternatives are in [`context/tracking.notes.md`](../../../context/tracking.notes.md). Ask, too, whether
+   it keeps a plan in a field of its own — *where a plan is written and read*. **Where the rows are
+   absent**, an install from before they shipped, write them from that file and say you did.
 5. **Create either label if it is absent**, and say so before doing it. This is the first thing this
    command does that is visible to anyone else with access to the repository — which is why the check
    above runs first: a refusal that fires after the label exists is a refusal that already wrote.
@@ -503,6 +517,10 @@ routed here, show it back as a draft, and ask only for the gaps:
 
 - What does this project do, in a paragraph — and anything about its history that explains its shape.
 - Runtime, package manager, database, storage, hosting.
+- **Who uses it**, for the *Audience* section. Ask whether everyone who uses what this project puts in
+  front of a person is known by name and needs nothing past the floor, and paste *public* or *private*
+  from the notes. Say what it changes: how far the accessibility row reaches, and nothing else. Never
+  infer *private* from a repository being private. A private repository can ship a public site.
 - The directories that matter, one line each.
 - **The conventions that would not be guessed** — what breaks in this runtime, what is deliberately kept
   separate, where local secrets live, what must never be run against production. This section is the one

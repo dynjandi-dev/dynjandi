@@ -1,6 +1,6 @@
 ---
 name: tracking-migrate
-description: "Move this project's existing workflow state onto the substrate context/tracking.md names — every roadmap entry becomes an issue and every plan becomes that issue's body, ledger and all — one feature at a time, resumable, and removing a tree file only once its issue exists. Explicit invocation only — run this when the user types /tracking-migrate. Do NOT match on 'switch to issues', 'move this to GitHub', or any request to change where tracking lives — that answer is /onboard's."
+description: "Move this project's existing workflow state onto the substrate context/tracking.md names — every roadmap entry becomes an issue and every plan is written where it says, ledger and all — one feature at a time, resumable, and removing a tree file only once its issue exists. Explicit invocation only — run this when the user types /tracking-migrate. Do NOT match on 'switch to issues', 'move this to GitHub', or any request to change where tracking lives — that answer is /onboard's."
 disable-model-invocation: true
 model: sonnet
 effort: medium
@@ -75,6 +75,12 @@ list exists to prevent.
   data, and a plan that arrives shorter than it left has not been moved.
 
 ## What moves, and what never does
+
+**Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
+and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
+that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
+leave the description in the body as you found it, and take *has a plan* from its own row, never the
+body. A plan is sized, and compared with what the tracker holds, there too.
 
 | In the tree | Becomes | Notes |
 |---|---|---|
