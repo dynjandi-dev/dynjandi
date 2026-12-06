@@ -115,6 +115,26 @@ describe("withRetry", () => {
     expect(waits).toEqual([120_000]);
   });
 
+  it("retries only the statuses retryStatus accepts, and returns any other at once", async () => {
+    const { waits, sleep } = recordingSleep();
+    const only429 = { sleep, retryStatus: (status: number) => status === 429 };
+    const fn = scripted(respond(429), respond(502), respond(200));
+    const response = await withRetry(fn, only429);
+    expect(response.status).toBe(502);
+    expect(fn).toHaveBeenCalledTimes(2);
+    expect(waits).toEqual([1000]);
+  });
+
+  it("rethrows at once, as thrown, an error retryError refuses", async () => {
+    const { waits, sleep } = recordingSleep();
+    const refused = new TypeError("fetch failed");
+    const fn = scripted(new Error("retry me"), refused, respond(200));
+    const retryError = (error: unknown) => error instanceof Error && error.message === "retry me";
+    await expect(withRetry(fn, { sleep, retryError })).rejects.toBe(refused);
+    expect(fn).toHaveBeenCalledTimes(2);
+    expect(waits).toEqual([1000]);
+  });
+
   it("refuses an attempts count below one", async () => {
     const { sleep } = recordingSleep();
     await expect(withRetry(scripted(respond(200)), { attempts: 0, sleep })).rejects.toBeInstanceOf(

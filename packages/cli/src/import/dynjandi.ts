@@ -80,6 +80,27 @@ function describeCause(cause: unknown): string | undefined {
   return innermost instanceof Error && innermost.message !== "" ? innermost.message : undefined;
 }
 
+// `POST /upload` is not idempotent: an attempt that fails after the service stored the file, and is tried again, stores
+// a second copy under a new id that nothing records. So an upload is tried again only where the file was not taken:
+// a 429 or a 503 (the service turned the request away), or a connection that was never made.
+const RETRY_STATUSES = new Set([429, 503]);
+const NOT_CONNECTED_CODES = new Set([
+  "ECONNREFUSED",
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "UND_ERR_CONNECT_TIMEOUT",
+]);
+
+/** True when an error in `cause`'s chain says no connection was made, so no byte of the request was sent. */
+function neverConnected(cause: unknown): boolean {
+  for (let current = cause, depth = 0; current instanceof Error && depth < 8; depth += 1) {
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && NOT_CONNECTED_CODES.has(code)) return true;
+    current = current.cause;
+  }
+  return false;
+}
+
 /** The id of a 201 body (`id` a string, `url` starting `/`), or `undefined` for anything else. */
 function parseCreated(json: unknown): string | undefined {
   if (!isRecord(json)) return undefined;
@@ -92,8 +113,10 @@ function parseCreated(json: unknown): string | undefined {
 
 /**
  * Posts one file to `<origin>/upload` and classifies the answer by status, never by message text, except for the one
- * 413 the spec tells apart by its message (D5). 429, 5xx and network failures are retried (D6) and, when they outlast
- * the attempts, come back as `failed`. The project key goes in `X-Project-Key` only, and no redirect is followed.
+ * 413 the spec tells apart by its message (D5). A 429, a 503 and a connection that was never made are retried (D6) and,
+ * when they outlast the attempts, come back as `failed`. Any other 5xx, a timeout or a connection lost mid-request is
+ * `failed` at once, because the service may have stored the file. The project key goes in `X-Project-Key` only, and
+ * no redirect is followed.
  */
 export async function uploadFile(options: UploadOptions): Promise<UploadOutcome> {
   const url = new URL("/upload", options.origin);
@@ -114,7 +137,11 @@ export async function uploadFile(options: UploadOptions): Promise<UploadOutcome>
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
       },
-      { sleep: options.sleep },
+      {
+        sleep: options.sleep,
+        retryStatus: (status) => RETRY_STATUSES.has(status),
+        retryError: neverConnected,
+      },
     );
   } catch (error) {
     if (error instanceof RetryExhaustedError) {
@@ -122,7 +149,13 @@ export async function uploadFile(options: UploadOptions): Promise<UploadOutcome>
       const reason = why === undefined ? error.message : `${error.message}: ${why}`;
       return { kind: "failed", status: error.status, reason: cleanReason(reason) };
     }
-    throw error;
+    // Thrown by an attempt that may have reached the service: not retried, and said so.
+    const why = describeCause(error) ?? "no response";
+    return {
+      kind: "failed",
+      status: undefined,
+      reason: cleanReason(`${why}; not retried, as Dynjandi may have stored the file`),
+    };
   }
 
   const { status } = response;
@@ -146,9 +179,9 @@ export async function uploadFile(options: UploadOptions): Promise<UploadOutcome>
   if (status === 413 && message === QUOTA_MESSAGE) {
     return { kind: "stop", status, reason: "the project's storage quota is full (413)" };
   }
-  return {
-    kind: "failed",
-    status,
-    reason: cleanReason(message === undefined ? `${status}` : `${status}: ${message}`),
-  };
+  const answer = message === undefined ? `${status}` : `${status}: ${message}`;
+  // A 5xx that reaches here was not retried (RETRY_STATUSES): the service may have stored the file before it failed.
+  const reason =
+    status >= 500 ? `${answer}; not retried, as Dynjandi may have stored the file` : answer;
+  return { kind: "failed", status, reason: cleanReason(reason) };
 }

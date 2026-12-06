@@ -11,6 +11,10 @@ export interface RetryOptions {
   attempts?: number;
   /** Injected so a test does not wait; the real one is `setTimeout`. */
   sleep: (ms: number) => Promise<void>;
+  /** Which statuses are tried again. Default: 429 and every 5xx. Any other status is returned to the caller. */
+  retryStatus?: (status: number) => boolean;
+  /** Which thrown errors are tried again. Default: every one. Any other is rethrown at once, as it was thrown. */
+  retryError?: (error: unknown) => boolean;
 }
 
 /**
@@ -43,7 +47,7 @@ function retryAfterMs(response: Response): number | undefined {
 
 /**
  * Calls `fn` until it answers with something other than a 429 or a 5xx, and returns that response. A thrown error
- * (the network) is retried too. Waits 1 s doubling to 30 s between attempts, or `Retry-After` seconds when the
+ * (the network) is retried too. `retryStatus` and `retryError` narrow both, for a request that is not safe to repeat. Waits 1 s doubling to 30 s between attempts, or `Retry-After` seconds when the
  * server sent them. After the last attempt it throws `RetryExhaustedError` (D6: bounded, so a stuck run fails
  * and does not look like a hang).
  */
@@ -52,6 +56,8 @@ export async function withRetry(
   options: RetryOptions,
 ): Promise<Response> {
   const attempts = options.attempts ?? DEFAULT_ATTEMPTS;
+  const retryStatus = options.retryStatus ?? isRetryableStatus;
+  const retryError = options.retryError ?? (() => true);
   if (!Number.isInteger(attempts) || attempts < 1) {
     throw new RangeError("attempts must be a whole number of at least 1");
   }
@@ -62,12 +68,13 @@ export async function withRetry(
     let waitMs = Math.min(BASE_DELAY_MS * 2 ** (attempt - 1), MAX_DELAY_MS);
     try {
       const response = await fn();
-      if (!isRetryableStatus(response.status)) return response;
+      if (!retryStatus(response.status)) return response;
       status = response.status;
       waitMs = retryAfterMs(response) ?? waitMs;
       // The body of an answer being retried is never read; release its connection. A failure to cancel changes nothing.
       await response.body?.cancel().catch(() => undefined);
     } catch (error) {
+      if (!retryError(error)) throw error;
       cause = error;
     }
     if (attempt >= attempts) throw new RetryExhaustedError(attempts, status, cause);

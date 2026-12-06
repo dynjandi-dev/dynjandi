@@ -1,3 +1,4 @@
+import { mkdirSync, rmSync } from "node:fs";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -538,6 +539,24 @@ describe("runImport: a stop (D5)", () => {
     const lines = reportLines(result);
     expect(lines.filter((l) => l.status === "imported")).toHaveLength(1);
     expect(lines.filter((l) => l.status === "failed")).toHaveLength(1);
+  });
+
+  it("keeps a 401's exit 3 when the report cannot record the refused file", async () => {
+    const reportPath = () => join(dir, "dynjandi-import.jsonl");
+    const result = await run(["--concurrency", "2"], {
+      pages: [[image(1), image(2), image(3), image(4)]],
+      upload: (call) => {
+        if (call !== 1) return undefined;
+        // The report becomes unwritable as the 401 arrives, so recording the failure throws.
+        rmSync(reportPath(), { force: true });
+        mkdirSync(reportPath());
+        return json(401, { error: "Invalid project key" });
+      },
+    });
+    expect(result.code).toBe(3);
+    expect(result.stderr).toContain("DYNJANDI_PROJECT_KEY");
+    // Only the two files in flight when the key was refused were started.
+    expect(result.world.uploads()).toHaveLength(2);
   });
 
   it.each([

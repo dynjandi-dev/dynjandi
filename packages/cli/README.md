@@ -290,8 +290,12 @@ temporary and Uploadcare deletes it, so it is not moved.
 - **Skipped, already imported**: the report already says this UUID was imported.
 - **Failed**, and the run goes on: the download answered a non-success status, or Dynjandi refused this file (an
   unsupported image, an empty file, or one over the maximum size), or a listing entry was malformed.
-  A `429`, a `5xx` or a network failure, from either side, is retried up to 5 attempts in all (a wait of 1 second,
-  doubling to 30, or the server's `Retry-After`) before the file counts as failed.
+  A failed request is retried up to 5 attempts in all (a wait of 1 second, doubling to 30, or the server's
+  `Retry-After`) before the file counts as failed. Every `429`, `5xx` and network failure is retried on Uploadcare's
+  side. The upload to Dynjandi is retried only where Dynjandi did not take the file: a `429`, a `503`, or a connection
+  that was never made. Another `5xx`, a timeout or a connection lost mid-upload can come after the file was stored, so
+  that file counts as failed at once, with a reason that says so. A re-run tries it again, so check the project for a
+  copy first if duplicates matter.
 - **The run stops** when every later file would fail the same way: `401` from Dynjandi (the project key is refused:
   exit `3`), `402` or a `413` that says the project's storage quota is full, a refused or failed listing, or a
   report that cannot be written (exit `1`; `401` from Uploadcare is exit `3`). The files in flight finish and are

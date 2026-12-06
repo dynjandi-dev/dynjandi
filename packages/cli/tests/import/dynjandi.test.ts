@@ -8,12 +8,22 @@ import { Secret } from "../../src/setup/secret.js";
 // - D5: 201 imported; a 400 or 413 about this file is `failed`; 401, 402 and the 413 whose message is
 //   `File exceeds project storage quota` are `stop`; 429 and 5xx retry (D6) and, when they outlast the attempts, fail;
 //   anything else is `failed`;
-// - D6: 5 attempts in all, 1 s doubling between them, `Retry-After` honoured.
+// - D6: 5 attempts in all, 1 s doubling between them, `Retry-After` honoured;
+// - review of #133: `POST /upload` is not idempotent, so it is tried again only where the service did not take the
+//   file: a 429, a 503, or a connection never made (ECONNREFUSED, ENOTFOUND, EAI_AGAIN, an undici connect timeout).
+//   Any other 5xx, a timeout or a reset could follow a stored file, and is `failed` at once.
 
 const ORIGIN = "https://cdn.example.test";
 const KEY_TEXT = "pk-test-0123456789abcdef";
 const FILE_ID = "11111111-2222-4333-8444-555555555555";
 const BYTES = new Uint8Array([1, 2, 3, 4, 5]);
+
+/** What undici throws when a connection fails: "fetch failed", with the system error as its cause. */
+function networkError(code: string): TypeError {
+  return new TypeError("fetch failed", {
+    cause: Object.assign(new Error(`connect ${code} 203.0.113.1:443`), { code }),
+  });
+}
 
 function json(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -183,31 +193,84 @@ describe("uploadFile: retry (D6)", () => {
     expect(outcome.kind === "failed" && outcome.reason).toContain("gave up after 5 attempts");
   });
 
-  it("a network failure that outlasts the attempts is failed with no status", async () => {
+  it("a connection refused every time is tried 5 times in all and is failed with no status", async () => {
     const { options, fetchStub } = setup(
-      ...Array.from({ length: 5 }, () => new TypeError("fetch failed")),
+      ...Array.from({ length: 5 }, () => networkError("ECONNREFUSED")),
     );
     const outcome = await uploadFile(options);
     expect(fetchStub).toHaveBeenCalledTimes(5);
     expect(outcome).toMatchObject({ kind: "failed", status: undefined });
+    expect(outcome.kind === "failed" && outcome.reason).toContain("ECONNREFUSED");
+  });
+
+  it.each(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT"])(
+    "retries a connection never made (%s), then imports",
+    async (code) => {
+      const { options, fetchStub } = setup(networkError(code), created());
+      expect(await uploadFile(options)).toEqual({ kind: "imported", id: FILE_ID });
+      expect(fetchStub).toHaveBeenCalledTimes(2);
+    },
+  );
+});
+
+describe("uploadFile: no retry where the file may already be stored", () => {
+  it.each([500, 502, 504])(
+    "a %i is failed after one attempt, saying it may be stored",
+    async (status) => {
+      const { options, fetchStub, waits } = setup(json(status, { error: "upstream" }), created());
+      const outcome = await uploadFile(options);
+      expect(fetchStub).toHaveBeenCalledTimes(1);
+      expect(waits).toEqual([]);
+      expect(outcome).toMatchObject({ kind: "failed", status });
+      expect(outcome.kind === "failed" && outcome.reason).toBe(
+        `${status}: upstream; not retried, as Dynjandi may have stored the file`,
+      );
+    },
+  );
+
+  it("a timeout is failed after one attempt", async () => {
+    const timeout = new DOMException("signal timed out", "TimeoutError");
+    const { options, fetchStub } = setup(timeout, created());
+    const outcome = await uploadFile(options);
+    expect(fetchStub).toHaveBeenCalledTimes(1);
+    expect(outcome).toEqual({
+      kind: "failed",
+      status: undefined,
+      reason: "no answer within 600 s; not retried, as Dynjandi may have stored the file",
+    });
+  });
+
+  it("a connection reset is failed after one attempt", async () => {
+    const { options, fetchStub } = setup(networkError("ECONNRESET"), created());
+    const outcome = await uploadFile(options);
+    expect(fetchStub).toHaveBeenCalledTimes(1);
+    expect(outcome).toMatchObject({ kind: "failed", status: undefined });
+    expect(outcome.kind === "failed" && outcome.reason).toContain("ECONNRESET");
+  });
+
+  it("an error with no code is failed after one attempt", async () => {
+    const { options, fetchStub } = setup(new TypeError("fetch failed"), created());
+    expect(await uploadFile(options)).toMatchObject({ kind: "failed", status: undefined });
+    expect(fetchStub).toHaveBeenCalledTimes(1);
   });
 });
 
 describe("uploadFile: the cause of a failure with no answer", () => {
   it("names the innermost cause in the reason", async () => {
     const failure = new TypeError("fetch failed", { cause: new Error("unexpected redirect") });
-    const { options } = setup(...Array.from({ length: 5 }, () => failure));
+    const { options } = setup(failure);
     const outcome = await uploadFile(options);
     expect(outcome.kind === "failed" && outcome.reason).toBe(
-      "gave up after 5 attempts (last: no response): unexpected redirect",
+      "unexpected redirect; not retried, as Dynjandi may have stored the file",
     );
   });
 
-  it("says no answer within 600 s for a timeout", async () => {
-    const timeout = new DOMException("signal timed out", "TimeoutError");
-    const { options } = setup(...Array.from({ length: 5 }, () => timeout));
+  it("names the innermost cause after the retries run out", async () => {
+    const { options } = setup(...Array.from({ length: 5 }, () => networkError("ENOTFOUND")));
     const outcome = await uploadFile(options);
-    expect(outcome.kind === "failed" && outcome.reason).toContain("no answer within 600 s");
+    expect(outcome.kind === "failed" && outcome.reason).toBe(
+      "gave up after 5 attempts (last: no response): connect ENOTFOUND 203.0.113.1:443",
+    );
   });
 });
 

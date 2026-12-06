@@ -321,11 +321,12 @@ async function runPool(input: PoolInput): Promise<Stop | undefined> {
       });
       return;
     }
-    await fail(file, outcome.reason);
     if (outcome.kind === "stop") {
-      // 401 is a refused credential (exit 3); a full quota or plan cap is not (D5, D10).
+      // Before the report write, which awaits: no worker may start a new file meanwhile, and a write that fails
+      // must not replace this stop's exit. 401 is a refused credential (exit 3); a full quota or plan cap is not (D5, D10).
       stopRun({ reason: outcome.reason, exit: outcome.status === 401 ? 3 : 1 });
     }
+    await fail(file, outcome.reason);
   }
 
   async function worker(): Promise<void> {

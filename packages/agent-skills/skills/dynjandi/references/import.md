@@ -73,6 +73,8 @@ tell the person to keep it, and to rewrite any URL that held a UUID through it. 
 Uploadcare UUID.
 
 Run the same command again after an interruption or a failure: every UUID the report says was `imported` is
-skipped, so no file is uploaded twice because of a restart, and a `failed` file is tried again. The full option
+skipped, so no file is uploaded twice because of a restart, and a `failed` file is tried again. A `failed` file whose
+reason ends `not retried, as Dynjandi may have stored the file` may already be in the project: tell the person before
+the re-run, which uploads it again. The full option
 list, the retries and what stops a run are in the
 [CLI README](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/cli/README.md#dynjandi-import-uploadcare).
