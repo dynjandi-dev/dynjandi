@@ -40,7 +40,7 @@ describe.each(skills)("skill $directory", (skill) => {
     (_shown, file) => {
       const text = readText(file);
 
-      test("every dynjandi dev and dynjandi setup command parses", () => {
+      test("every dynjandi dev, setup and import command parses", () => {
         expect(commandProblems(text)).toEqual([]);
       });
 

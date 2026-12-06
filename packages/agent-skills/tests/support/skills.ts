@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDevOptions } from "@dynjandi/cli/dev/options";
+import { parseImportOptions } from "@dynjandi/cli/import/options";
 import { parseSetupOptions } from "@dynjandi/cli/setup/options";
 import { parse } from "yaml";
 import { fencedBlocks, headingAnchors, withoutFencedBlocks } from "./markdown.js";
@@ -134,13 +135,13 @@ export function sizeProblems(text: string): string[] {
   return lines < 500 ? [] : [`SKILL.md has ${lines} lines; keep it under 500`];
 }
 
-// --- (b) every `dynjandi dev` and `dynjandi setup` line parses through the CLI's own parsers ---
+// --- (b) every `dynjandi dev`, `dynjandi setup` and `dynjandi import` line parses through the CLI's own parsers ---
 
 const COMMAND_LINE =
-  /^(?:npx\s+@dynjandi\/cli(?:@\S+)?|node\s+\S*cli\.js|npx\s+dynjandi|dynjandi)\s+(dev|setup)(?:\s+(.*))?$/;
+  /^(?:npx\s+@dynjandi\/cli(?:@\S+)?|node\s+\S*cli\.js|npx\s+dynjandi|dynjandi)\s+(dev|setup|import)(?:\s+(.*))?$/;
 
 export interface Command {
-  name: "dev" | "setup";
+  name: "dev" | "setup" | "import";
   args: string[];
   line: string;
 }
@@ -152,7 +153,7 @@ const SHELL_LANGUAGES = new Set(["sh", "bash", "shell", "zsh", "console", ""]);
 const PROMPT = /^\s*\$\s/;
 
 /**
- * The `dev` and `setup` lines of the fenced shell blocks (`sh`, `bash`, `shell`, `zsh`, `console`, untagged),
+ * The `dev`, `setup` and `import` lines of the fenced shell blocks (`sh`, `bash`, `shell`, `zsh`, `console`, untagged),
  * with a leading `$ ` prompt, their prefix and a trailing comment stripped. A `console` block is a transcript,
  * so only its `$ ` lines are commands; the rest is output.
  */
@@ -171,7 +172,7 @@ export function commandsIn(markdown: string): Command[] {
     .flatMap((line) => {
       const match = COMMAND_LINE.exec(line);
       const name = match?.[1];
-      if (name !== "dev" && name !== "setup") return [];
+      if (name !== "dev" && name !== "setup" && name !== "import") return [];
       return [{ name, args: (match?.[2] ?? "").split(/\s+/).filter(Boolean), line }];
     });
 }
@@ -181,6 +182,7 @@ export function commandProblems(markdown: string): string[] {
   for (const command of commandsIn(markdown)) {
     try {
       if (command.name === "dev") parseDevOptions(command.args, PACKAGE_ROOT);
+      else if (command.name === "import") parseImportOptions(command.args);
       else parseSetupOptions(command.args);
     } catch (error) {
       problems.push(

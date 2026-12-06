@@ -170,6 +170,25 @@ describe("commands (the CLI's own parsers)", () => {
     expect(commandProblems(block("npx @dynjandi/cli setup --api-key dyn_x"))).toHaveLength(1);
   });
 
+  test("finds and checks a `dynjandi import` line", () => {
+    expect(
+      commandsIn(block("npx @dynjandi/cli import uploadcare --dry-run")).map((c) => c.name),
+    ).toEqual(["import"]);
+    expect(commandProblems(block("dynjandi import uploadcare --dry-run --json"))).toEqual([]);
+    expect(commandProblems(block("dynjandi import uploadcare --limit 2 --concurrency 16"))).toEqual(
+      [],
+    );
+  });
+
+  test.each([
+    "dynjandi import uploadcare --bogus",
+    "dynjandi import cloudinary",
+    "dynjandi import uploadcare --concurrency 17",
+    "dynjandi import uploadcare --secret-key abc",
+  ])("refuses the `import` line `%s`, which the CLI refuses", (line) => {
+    expect(commandProblems(block(line))).toHaveLength(1);
+  });
+
   test("refuses `setup --project` and `--name` together", () => {
     expect(commandProblems(block("dynjandi setup --project a --name b"))).toHaveLength(1);
   });
