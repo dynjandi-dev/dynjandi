@@ -74,6 +74,18 @@ describe("uploadFile: the request", () => {
     expect([...(form as FormData).keys()]).toEqual(["file"]);
   });
 
+  it("gives the `file` part the media type it was passed, and none when there is none", async () => {
+    const partType = async (contentType?: string) => {
+      const { options, requests } = setup(created());
+      await uploadFile({ ...options, contentType });
+      const form = requests[0]?.init.body;
+      expect(form).toBeInstanceOf(FormData);
+      return ((form as FormData).get("file") as File).type;
+    };
+    expect(await partType("image/png")).toBe("image/png");
+    expect(await partType()).toBe("");
+  });
+
   it("builds the URL from the origin even when it has a trailing slash", async () => {
     const { options, requests } = setup(created());
     await uploadFile({ ...options, origin: `${ORIGIN}/` });

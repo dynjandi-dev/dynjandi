@@ -2,13 +2,14 @@
 
 The Dynjandi command line. `dynjandi setup` sets up a Dynjandi project for your app and writes its key to a
 file Git ignores, so no one copies or prints a key. `dynjandi dev` runs a local Dynjandi server, so your app
-and your tests can upload and fetch images without the live service.
+and your tests can upload and fetch images without the live service. `dynjandi import uploadcare` copies the
+stored files of an Uploadcare project into a Dynjandi project.
 
 ```sh
 npx @dynjandi/cli setup           # set up the project for this directory (see "dynjandi setup" below)
 ```
 
-The other command:
+The other commands, `dynjandi import uploadcare` (see [below](#dynjandi-import-uploadcare)) and:
 
 
 ```sh
@@ -44,12 +45,14 @@ default.
 covered by CI for the parts that need no Docker; the Docker path has not run on a CI runner yet. Windows has not been
 tried for `dev`, and nothing here claims it works there. `dynjandi setup` has not been run against the live
 management API: its tests use a stub of it, and CI runs them on Linux, macOS and Windows (see
-[Platforms and limits](#platforms-and-limits)).
+[Platforms and limits](#platforms-and-limits)). `dynjandi import uploadcare` has not been run against a live Uploadcare
+project or the live service either: its tests and its end-to-end test use stubs of Uploadcare, and `dynjandi dev` as the
+destination.
 
 ## Using Dynjandi from a coding agent
 
 [`packages/agent-skills`](https://github.com/dynjandi-dev/dynjandi/tree/main/packages/agent-skills) holds
-agent skills that teach a coding agent to run `dynjandi dev` and `dynjandi setup` and use the SDK. They install from the GitHub repository, per
+agent skills that teach a coding agent to run `dynjandi dev`, `dynjandi setup` and `dynjandi import` and use the SDK. They install from the GitHub repository, per
 vendor: see the [install guide](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/agent-skills/README.md#install).
 
 ## Run it from a checkout
@@ -224,6 +227,112 @@ macOS and Windows with Node 24, and on Linux with Node 22 as well.
 This prevents accidental exposure: a key does not travel through a transcript, a commit or a log. It does not
 contain a compromised agent with shell access, which can still read the env file. If another program edits the env
 file at the very moment `setup` replaces it, the replace can win.
+
+## `dynjandi import uploadcare`
+
+Copies the stored files of an Uploadcare project into a Dynjandi project: it lists them, downloads each original
+and uploads it. It runs on your machine and nothing is installed on a server. Nothing is deleted or changed in
+Uploadcare, and it makes no request to Uploadcare but the listing and the downloads.
+
+**The files get new Dynjandi ids, not their Uploadcare UUIDs.** The report (below) maps each Uploadcare UUID to
+the id it was given, so a URL that held a UUID has to be rewritten through the report.
+
+`import` is newer than the other commands: a published `@dynjandi/cli` whose `--help` does not list `import`
+predates it, and you run it [from a checkout](#run-it-from-a-checkout) until a release that does.
+
+```sh
+dynjandi import uploadcare --dry-run     # 1. list, and say how many files and bytes would move
+dynjandi import uploadcare --limit 2     # 2. a trial run of two files
+dynjandi import uploadcare               # 3. the whole project
+```
+
+### The credentials
+
+All four come from the environment. There is no option for a key, because an option lands in the process list and
+the shell history: `--public-key`, `--secret-key`, `--project-key`, `--api-key`, `--key`, `--token` and `--secret` are
+a usage error that names the variable to set. A `.env` file is not read; use your shell or `node --env-file`.
+
+| Variable | Is | Goes to |
+|---|---|---|
+| `UPLOADCARE_PUBLIC_KEY` | your Uploadcare project's public key | `api.uploadcare.com` |
+| `UPLOADCARE_SECRET_KEY` | its secret key | `api.uploadcare.com` only |
+| `DYNJANDI_PROJECT_KEY` | the Dynjandi project key (`dynjandi setup` writes it) | the Dynjandi origin only |
+| `DYNJANDI_ORIGIN` | the Dynjandi origin; default `https://cdn.dynjandi.dev` | |
+
+The originals are downloaded from the URL Uploadcare's listing names, with no `Authorization` header, so neither key
+goes there. Every line the command prints passes a redaction of the keys. `DYNJANDI_ORIGIN` must be an `https` URL
+without a user name or password; plain `http` is accepted only for `localhost`, `127.x.x.x` and `[::1]`, where
+`dynjandi dev` listens, because the project key is sent to it. Anything else is exit `2`. A dry run uploads nothing,
+so it needs the two Uploadcare variables only and does not read the other two.
+
+### Options
+
+| Option | Does |
+|---|---|
+| `--dry-run` | lists, then says how many files and bytes would move and how many are skipped; downloads, uploads and writes nothing, the report included |
+| `--limit <n>` | stops after `n` files have been attempted (at least 1), for a trial run; a file skipped as not an image or as already imported is not an attempt |
+| `--concurrency <n>` | files in flight at once, 1 to 16 (default 4). Each file is held in memory, so peak memory is this times your project's largest file |
+| `--report <path>` | where the report goes (default `dynjandi-import.jsonl` in the working directory) |
+| `--json` | prints the summary as one JSON object on standard output |
+| `--help` | prints the usage |
+
+The first argument is the source and the only one is `uploadcare`; another is a usage error. Progress is one line per
+file on standard error, with or without `--json`.
+
+### What is imported, skipped and failed
+
+The listing is the project's **stored, not removed** files, oldest upload first. A file that is not stored is
+temporary and Uploadcare deletes it, so it is not moved.
+
+- **Imported**: the original was downloaded and Dynjandi answered `201`.
+- **Skipped, not an image**: Uploadcare says `is_image` is false (a PDF, say). It is not downloaded. Every other file
+  is sent, and Dynjandi's own answer is the verdict on whether it is a supported image.
+- **Skipped, already imported**: the report already says this UUID was imported.
+- **Failed**, and the run goes on: the download answered a non-success status, or Dynjandi refused this file (an
+  unsupported image, an empty file, or one over the maximum size), or a listing entry was malformed.
+  A `429`, a `5xx` or a network failure, from either side, is retried up to 5 attempts in all (a wait of 1 second,
+  doubling to 30, or the server's `Retry-After`) before the file counts as failed.
+- **The run stops** when every later file would fail the same way: `401` from Dynjandi (the project key is refused:
+  exit `3`), `402` or a `413` that says the project's storage quota is full, a refused or failed listing, or a
+  report that cannot be written (exit `1`; `401` from Uploadcare is exit `3`). The files in flight finish and are
+  recorded, so more than one can fail in the run that stops.
+
+### The report and resuming
+
+The report is a JSON Lines file, one object per file, written as the file finishes (an interruption leaves a valid
+file):
+
+```json
+{"uuid":"22240276-2f06-41f8-9411-755c8ce926ed","status":"imported","id":"b7feafb6-1ab5-4e55-9014-9d8ad969714b","bytes":642,"name":"pineapple.jpg"}
+{"uuid":"0f1d4c8e-5b6a-4c3d-9e2f-1a2b3c4d5e6f","status":"skipped","name":"menu.pdf","reason":"not an image"}
+```
+
+`status` is `imported`, `skipped` or `failed`; `id` and `bytes` are on an imported file and `reason` on the others.
+It holds filenames and ids and no credential, and it is appended to, never rewritten. It is the mapping from an
+Uploadcare UUID to the new id. Run the same command again after an interruption or a failure: every UUID the report
+says was imported is skipped, a failed file is tried again, and no file is uploaded twice because of a restart.
+The command checks that the report is writable before the first upload, because an upload with no line to record it
+would be repeated. A dry run reads the report and writes nothing.
+
+### The result
+
+One sentence on standard output (a dry run says how many files and bytes would be imported). With `--json`, one
+object:
+
+```json
+{"dryRun":false,"imported":2,"skippedNotImage":1,"skippedAlreadyImported":0,"failed":1,"bytes":806,"report":"dynjandi-import.jsonl","stopped":null}
+```
+
+`bytes` is what was uploaded. In a dry run `report` is `null` and `wouldImport` and `wouldBytes` (the sizes the
+listing gave) are present. `stopped` is the reason the run ended early, or `null`. The object never holds a
+credential. An error is one line on standard error that names the fix.
+
+| Exit code | When |
+|---|---|
+| `0` | every file was imported or skipped, or `--help`, or a dry run |
+| `1` | at least one file failed, or the run stopped (a full storage quota, a failed listing, a report that cannot be written) |
+| `2` | a usage error, or a `DYNJANDI_ORIGIN` that is not accepted |
+| `3` | a credential is missing, or Uploadcare or Dynjandi refused it |
 
 ## `dynjandi dev`
 
@@ -607,7 +716,8 @@ are untried, and on those `host.docker.internal` may not resolve in the containe
 `pnpm --filter @dynjandi/cli run test:e2e` starts the built `dynjandi dev` with the real renderer image and
 drives it with the real SDK, and a second case does the same from a Node container with `--containers`. It also
 runs the built `dynjandi setup` on the paths that stop before any request: `--help`, no key, `--api-key`, `--file`
-for a new file, `--env-file`, and a tracked env file. It is not part of `pnpm test`; `context/verify.md` lists its
+for a new file, `--env-file`, and a tracked env file. A fourth file runs the built `dynjandi import uploadcare` against
+the built `dynjandi dev --no-renderer` and a stub of Uploadcare, with no Docker. It is not part of `pnpm test`; `context/verify.md` lists its
 preconditions.
 
 ### Run a command against the server

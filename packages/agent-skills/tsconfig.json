@@ -12,6 +12,7 @@
       "@dynjandi/sdk": ["../sdk/src/index.ts"],
       "@dynjandi/sdk/next": ["../sdk/src/next.ts"],
       "@dynjandi/cli/dev/options": ["../cli/src/dev/options.ts"],
+      "@dynjandi/cli/import/options": ["../cli/src/import/options.ts"],
       "@dynjandi/cli/setup/options": ["../cli/src/setup/options.ts"]
     }
   },

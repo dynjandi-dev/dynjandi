@@ -281,6 +281,7 @@ async function runPool(input: PoolInput): Promise<Stop | undefined> {
     const sink = input.dynjandi;
     if (sink === undefined || sink.projectKey === undefined) return;
     let bytes: Uint8Array;
+    let downloadType: string | undefined;
     try {
       const download = await downloadOriginal(file.originalFileUrl, {
         fetch: input.fetch,
@@ -288,6 +289,7 @@ async function runPool(input: PoolInput): Promise<Stop | undefined> {
       });
       if (!download.ok) return await fail(file, `download answered ${download.status}`);
       bytes = download.bytes;
+      downloadType = download.contentType;
     } catch (error) {
       return await fail(file, `download: ${errorText(error)}`);
     }
@@ -298,6 +300,7 @@ async function runPool(input: PoolInput): Promise<Stop | undefined> {
         projectKey: sink.projectKey,
         bytes,
         name: file.originalFilename === "" ? file.uuid : file.originalFilename,
+        contentType: imageType(file.mimeType) ?? imageType(downloadType),
         fetch: input.fetch,
         sleep: input.sleep,
       });
@@ -358,6 +361,12 @@ async function runPool(input: PoolInput): Promise<Stop | undefined> {
   await Promise.all(Array.from({ length: options.concurrency }, () => worker()));
   await listing.return(undefined);
   return stop;
+}
+
+// Only an image type is passed on: both values are Uploadcare's words, and a listing must not get `text/html` stored.
+const IMAGE_TYPE = /^image\/[a-z0-9.+-]+$/i;
+function imageType(type: string | undefined): string | undefined {
+  return type !== undefined && IMAGE_TYPE.test(type) ? type : undefined;
 }
 
 function plural(count: number, word: string): string {

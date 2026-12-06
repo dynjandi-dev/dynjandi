@@ -3,9 +3,10 @@ name: dynjandi
 description: >-
   Integrate Dynjandi, an image CDN at cdn.dynjandi.dev, with its TypeScript SDK @dynjandi/sdk: upload images
   from a server, build resize, crop and format variant URLs, srcset and <picture> sources, set focal points,
-  use the Next.js image loader, and handle the project key (including the old publicKey option). Use when
+  use the Next.js image loader, import a project's files from Uploadcare with `dynjandi import uploadcare`, and
+  handle the project key (including the old publicKey option). Use when
   code or a task mentions Dynjandi, cdn.dynjandi.dev, @dynjandi/sdk, DYNJANDI_PROJECT_KEY, a project key,
-  uploading images to a CDN, transform or variant URLs, responsive images, or cropping on a focal point.
+  uploading images to a CDN, moving or migrating files from Uploadcare, transform or variant URLs, responsive images, or cropping on a focal point.
   For running Dynjandi on a laptop, offline, in tests or in CI, use the dynjandi-local-dev skill instead.
 ---
 
@@ -139,12 +140,19 @@ The header `X-Public-Key` is no longer read by the service (a request with only 
 `X-Project-Key` only. SDK 0.1.x sends `X-Public-Key`, so an app on it gets `401 Missing X-Project-Key` from
 `upload` (and `getFile`, from 0.1.1): upgrade to 0.2.0 or later, which sends `X-Project-Key` for either option ([spec](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/spec/openapi.yaml)).
 
-## 7. Where the docs are
+## 7. Importing from Uploadcare
+
+`dynjandi import uploadcare` copies a project's stored files into a Dynjandi project from the person's machine,
+and writes a report that maps each Uploadcare UUID to the file's **new** id. Its keys come from the environment,
+never from an option; run it with `--dry-run` first. Run it as
+[references/import.md](references/import.md) says, and read the exit codes there.
+
+## 8. Where the docs are
 
 - [SDK README](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/sdk/README.md): every call, its
   options and its errors.
-- [CLI README](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/cli/README.md): `dynjandi setup`
-  and `dynjandi dev`.
+- [CLI README](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/cli/README.md): `dynjandi setup`,
+  `dynjandi dev` and `dynjandi import uploadcare`.
 - The API description, a stable raw URL:
   `https://raw.githubusercontent.com/dynjandi-dev/dynjandi/main/packages/spec/openapi.yaml`
   ([how it is versioned](https://github.com/dynjandi-dev/dynjandi/blob/main/packages/spec/README.md#stable-url)).

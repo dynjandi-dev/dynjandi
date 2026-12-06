@@ -20,6 +20,8 @@ export interface UploadOptions {
   bytes: Uint8Array;
   /** The `file` part's filename: the original's. */
   name: string;
+  /** The `file` part's media type; the dev server and the service record what the part says. Omitted: no type. */
+  contentType?: string | undefined;
   fetch: typeof fetch;
   /** Injected so a test does not wait (D6). */
   sleep: (ms: number) => Promise<void>;
@@ -96,7 +98,7 @@ function parseCreated(json: unknown): string | undefined {
 export async function uploadFile(options: UploadOptions): Promise<UploadOutcome> {
   const url = new URL("/upload", options.origin);
   // One copy, ArrayBuffer-backed, shared by every attempt: a `Uint8Array` over a `SharedArrayBuffer` is not a `BlobPart`.
-  const blob = new Blob([new Uint8Array(options.bytes)]);
+  const blob = new Blob([new Uint8Array(options.bytes)], { type: options.contentType ?? "" });
   let response: Response;
   try {
     response = await withRetry(

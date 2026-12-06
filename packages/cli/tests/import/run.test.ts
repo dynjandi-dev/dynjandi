@@ -47,6 +47,7 @@ interface Seen {
   url: string;
   headers: Headers;
   name?: string;
+  type?: string;
 }
 
 type UploadAnswer = (call: number, name: string) => Response | undefined;
@@ -112,6 +113,7 @@ function setupWorld(world: World) {
       const form = init?.body as FormData;
       const name = (form.get("file") as File).name;
       request.name = name;
+      request.type = (form.get("file") as File).type;
       const scripted = world.upload?.(uploads, name);
       if (scripted !== undefined) return scripted;
       return json(201, { file: `new-${name}`, id: `new-${name}`, url: `/new-${name}` });
@@ -326,6 +328,24 @@ describe("runImport: the happy path", () => {
     const result = await run([], { pages: [[image(1)]] }, { ...ENV, DYNJANDI_ORIGIN: undefined });
     expect(result.code).toBe(0);
     expect(result.world.uploads().map((r) => r.url)).toEqual(["https://cdn.dynjandi.dev/upload"]);
+  });
+
+  it("uploads each file with an image media type only: the listing's, else the download's, else none", async () => {
+    const download = (type: string) => () =>
+      new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { "Content-Type": type } });
+    // A new uuid each time: the report of the run before would skip a repeated one.
+    let n = 0;
+    const typeOf = async (listed: string, served: string) => {
+      n += 1;
+      const result = await run([], {
+        pages: [[image(n, { mime_type: listed })]],
+        download: download(served),
+      });
+      return result.world.uploads()[0]?.type;
+    };
+    expect(await typeOf("image/png", "image/jpeg")).toBe("image/png");
+    expect(await typeOf("text/html", "image/jpeg")).toBe("image/jpeg");
+    expect(await typeOf("text/html", "text/html")).toBe("");
   });
 
   it("skips a file that is not an image without downloading it, and says so in the report", async () => {
