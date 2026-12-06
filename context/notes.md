@@ -12,4 +12,11 @@ Non-blocking observations from the phase reviews of `uploadcare-import` (#129). 
 - **Phase 1:** no test pins the 30 s headers timeout or the 600 s body timeout (fake timers or injected timeouts would).
 - **Phase 1:** a 204/205 download is retried five times and ends as `RetryExhaustedError`, because the rebuilt `Response` cannot carry a body for those statuses.
 - **Phase 1:** `downloadOriginal` rebuilds a `Response` over the bytes and reads them again, briefly holding two to three copies of each file against §2's memory bound.
+- **Phase 2:** failed reasons are the service's untrusted `error` text, redacted but not stripped of control characters; Phase 3 should scrub on print (setup's `printable`/`scrub`). The 402 and quota stop reasons give no next step.
+- **Phase 2:** `uploadFile` copies the bytes once into an `ArrayBuffer` for `BlobPart` typing, so each upload holds two copies; typing `bytes` as `Uint8Array<ArrayBuffer>` would avoid it.
+- **Phase 2:** the 600 s upload timeout per attempt is chosen, not derived, and untested (`init.signal` is not asserted); a 201 with `id: ""` being `failed` is untested.
+- **Phase 2:** tests pin the code's own `"<status>: <message>"` reason format and Phase 1's `"gave up after 5 attempts"` wording rather than only the sourced part.
+- **Phase 2:** a 201 whose body fails validation is `failed` though the service kept the file, so a re-run uploads it again; the reason could say the file may exist.
+- **Phase 2:** `isRecord`/`field` are duplicated across `dynjandi.ts`, `report.ts` and `uploadcare.ts`.
+- **Phase 2:** a refused connection to a `localhost` origin is an `AggregateError` with an empty message, so `describeCause` falls back to the generic reason; it could use `code` or the first of `errors`.
 - **Machine, not this feature:** `packages/cli/tests/containers.test.ts` and `docker.test.ts` fail 31 tests on this Mac at `fa9a850`, identically on the clean main checkout; CI's `check` jobs pass. The tests expect `tests/support/fake-docker.mjs` first on PATH but output shows the real `docker` pulling the renderer image.
