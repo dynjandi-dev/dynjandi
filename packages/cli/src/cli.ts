@@ -6,6 +6,7 @@ import { RENDERER_IMAGE_TAG } from "./dev/renderer-image.js";
 import { runCommand } from "./dev/run-command.js";
 import { startServer } from "./dev/server.js";
 import { UsageError } from "./errors.js";
+import { type ImportSettings, runImport } from "./import/run.js";
 import { runSetup, type SetupSettings } from "./setup/run.js";
 
 /**
@@ -13,7 +14,7 @@ import { runSetup, type SetupSettings } from "./setup/run.js";
  * `setup` uses), so the Docker health wait does not take its 60 s and the signal tests do
  * not depend on whether they run in a terminal (`runCommand`'s `terminal`).
  */
-export interface MainSettings extends SetupSettings {
+export interface MainSettings extends SetupSettings, ImportSettings {
   dockerHealthTimeoutMs?: number | undefined;
   dockerPollIntervalMs?: number | undefined;
   terminal?: boolean | undefined;
@@ -28,8 +29,9 @@ export interface Io {
 const HELP = `Usage: dynjandi <command> [options]
 
 Commands:
-  dev    run a local Dynjandi server
-  setup  set up a Dynjandi project and write its key to an env file
+  dev     run a local Dynjandi server
+  setup   set up a Dynjandi project and write its key to an env file
+  import  copy your files from another service (uploadcare) into a Dynjandi project
 
 Run "dynjandi <command> --help" for a command's options.
 
@@ -180,6 +182,7 @@ export async function main(argv: string[], io: Io, settings: MainSettings = {}):
     }
     if (command === "dev") return await runDev(rest, io, settings);
     if (command === "setup") return await runSetup(rest, io, settings);
+    if (command === "import") return await runImport(rest, io, settings);
     io.stderr(
       command === undefined
         ? `dynjandi: no command given\n\n${HELP}`

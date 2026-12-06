@@ -32,6 +32,8 @@ try {
     "package/dist/cli.js",
     "package/dist/dev/options.js",
     "package/dist/dev/server.js",
+    "package/dist/import/options.js",
+    "package/dist/import/run.js",
     "package/dist/setup/options.js",
     "package/dist/setup/run.js",
   ];

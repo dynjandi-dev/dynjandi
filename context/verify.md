@@ -65,7 +65,7 @@ holds, which is the state between releases, so the dry run is skipped (with a me
 `npm view @dynjandi/sdk@<version>` returns that version; the assertions always run. The real dry run is
 therefore seen on the change that bumps the version. The picker is not on npm at all, so `npm view` finds
 nothing and its dry run always runs. Its tarball allowlist is the same four entries, and it requires
-`dist/index.js`, `dist/index.d.ts`, `dist/element.js`, `dist/element.d.ts`, `dist/react.js` and `dist/react.d.ts`. It also fails when the packed `package.json` has `dependencies`, or when React and `react-dom` are not both optional peers (`peerDependenciesMeta`) or any other peer is present. The CLI's tarball allowlist is the same four entries, and it requires `dist/cli.js`, `dist/dev/options.js`, `dist/dev/server.js`, `dist/setup/options.js` and `dist/setup/run.js`; its `bin.dynjandi` must exist in the tarball and start with a `#!/usr/bin/env node` line. It is not on npm either, so its dry run always runs.
+`dist/index.js`, `dist/index.d.ts`, `dist/element.js`, `dist/element.d.ts`, `dist/react.js` and `dist/react.d.ts`. It also fails when the packed `package.json` has `dependencies`, or when React and `react-dom` are not both optional peers (`peerDependenciesMeta`) or any other peer is present. The CLI's tarball allowlist is the same four entries, and it requires `dist/cli.js`, `dist/dev/options.js`, `dist/dev/server.js`, `dist/import/options.js`, `dist/import/run.js`, `dist/setup/options.js` and `dist/setup/run.js`; its `bin.dynjandi` must exist in the tarball and start with a `#!/usr/bin/env node` line. It is not on npm either, so its dry run always runs.
 
 ## Test
 

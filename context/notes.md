@@ -19,4 +19,10 @@ Non-blocking observations from the phase reviews of `uploadcare-import` (#129). 
 - **Phase 2:** a 201 whose body fails validation is `failed` though the service kept the file, so a re-run uploads it again; the reason could say the file may exist.
 - **Phase 2:** `isRecord`/`field` are duplicated across `dynjandi.ts`, `report.ts` and `uploadcare.ts`.
 - **Phase 2:** a refused connection to a `localhost` origin is an `AggregateError` with an empty message, so `describeCause` falls back to the generic reason; it could use `code` or the first of `errors`.
+- **Phase 3:** untested rules: the control-character scrub on stderr (`run.ts` `say`), a report append failing mid-run (stops, exit 1), and `DYNJANDI_ORIGIN` as `[::1]`, `localhost` or with a user name.
+- **Phase 3:** the `--json` field names, exit 2 for a bad origin, and the uuid as a fallback filename are decided only by the code; Phase 4's docs make the JSON shape a contract.
+- **Phase 3:** a set-but-unusable key is reported as "not set" (setup tells the two apart); report errors print only the error code ("unreadable" when none); a weak `toContain("3")` assertion in `run.test.ts`.
+- **Phase 3:** the `main` docstring in `cli.ts` still ties exit 3 to `setup`; `say`/`halted`/`stopRun` are const arrows; an unreachable silent return in the worker; not-an-image files get a new `skipped` line on every re-run.
+- **Phase 3:** `stack.md`'s Layout line says `tests/import/` uses a stubbed `fetch`, but `uploadcare.test.ts` starts a real local HTTP stub.
+- **Phase 3:** §7 assigns `stack.md`'s Documentation entry for `packages/cli/README.md` to Phase 3, but it can only be true once Phase 4 writes the README section; Phase 4 carries it.
 - **Machine, not this feature:** `packages/cli/tests/containers.test.ts` and `docker.test.ts` fail 31 tests on this Mac at `fa9a850`, identically on the clean main checkout; CI's `check` jobs pass. The tests expect `tests/support/fake-docker.mjs` first on PATH but output shows the real `docker` pulling the renderer image.

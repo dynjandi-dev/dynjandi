@@ -23,6 +23,12 @@ describe("the pointer to the agent skills (D13)", () => {
     expect(await help()).toContain(SKILLS_URL);
   });
 
+  it("is still there with the import command listed beside dev and setup", async () => {
+    const text = await help();
+    expect(text).toMatch(/^ {2}import {2}/m);
+    expect(text).toContain(SKILLS_URL);
+  });
+
   it("is in the CLI and SDK READMEs, which are npm pages, as absolute URLs", () => {
     for (const readme of ["packages/cli/README.md", "packages/sdk/README.md"]) {
       const text = readFileSync(resolve(REPO, readme), "utf8");
