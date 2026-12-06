@@ -1,0 +1,15 @@
+# Notes
+
+Non-blocking observations from the phase reviews of `uploadcare-import` (#129). Branch-local; `/feature-close` deletes this file.
+
+- **Phase 1:** `redirect: "error"` on the Uploadcare listing has no test (a 302 to a second stub would pin it); a refused redirect is a `TypeError`, so `withRetry` retries it five times before failing.
+- **Phase 1:** the 120 s cap on `Retry-After` (`retry.ts`) is chosen, not derived, and has no §8 row; HTTP-date `Retry-After` falls back to the backoff, as §8 says.
+- **Phase 1:** `downloadOriginal` lets `RetryExhaustedError` propagate where `listFiles` wraps it; Phase 3 must catch it per file, or one bad CDN file ends the run.
+- **Phase 1:** `listFiles` takes a test-only `apiOrigin`. If Phase 3/4 expose a way to point the CLI at another Uploadcare origin (the e2e needs one), that decides where the Uploadcare secret goes and should be a recorded decision.
+- **Phase 1:** `downloadOriginal` reads the body with no byte cap; §2's memory bound assumes files stay under the project maximum. Phase 3 could skip files whose listed `size` is over the limit, or the reader could take a `maxBytes`.
+- **Phase 1:** tests use `(failure as UploadcareError)` where `toMatchObject` would avoid the assertion; `MAX_REASON_LENGTH` in `uploadcare.ts` only trims fixed strings; an unparseable `next` is untested.
+- **Phase 1:** `downloadOriginal`'s 600 s per-attempt body timeout is chosen, not derived, and has no §8 row; a server that stalls after its headers can hold a worker ~50 minutes silently. An idle timeout may serve D6 better.
+- **Phase 1:** no test pins the 30 s headers timeout or the 600 s body timeout (fake timers or injected timeouts would).
+- **Phase 1:** a 204/205 download is retried five times and ends as `RetryExhaustedError`, because the rebuilt `Response` cannot carry a body for those statuses.
+- **Phase 1:** `downloadOriginal` rebuilds a `Response` over the bytes and reads them again, briefly holding two to three copies of each file against §2's memory bound.
+- **Machine, not this feature:** `packages/cli/tests/containers.test.ts` and `docker.test.ts` fail 31 tests on this Mac at `fa9a850`, identically on the clean main checkout; CI's `check` jobs pass. The tests expect `tests/support/fake-docker.mjs` first on PATH but output shows the real `docker` pulling the renderer image.
