@@ -20,195 +20,147 @@ What each section takes, and the alternative answers written out, are in
 
 ## Where tracking lives
 
-**In an issue tracker.** A feature is an issue, its plan is that issue's body, and the phase ledger is a
-table inside that body. The tracker is the shared home every working tree can reach — chosen here because
-[`git.md`](git.md) puts each feature in its own worktree, several at once, and pushes each branch, and this
-is the only thing outside every worktree that all of them can write to.
+**In an issue tracker: verk.** A feature is an issue, its plan is that issue's plan field, and its phase
+ledger is the issue's phases. The tracker is the shared home every working tree can reach. It was chosen
+because [`git.md`](git.md) puts each feature in its own worktree, several at once, and pushes each branch.
+The tracker is the only thing outside every worktree that all of them can write to.
 
-**Set on 2026-09-30 with nothing to migrate.** `roadmap.md`, `history.md`, `drafts/`, `plans/` and
-`archive/` held no entries, rows or documents when this answer was written, so no `/tracking-migrate` is
-owed.
+**Switched from GitHub Issues to verk on 2026-12-13.** The tracker answer was set on 2026-09-30 with
+nothing in the tree to migrate (`roadmap.md`, `history.md`, `drafts/`, `plans/` and `archive/` held
+nothing), so no `/tracking-migrate` was ever owed. The move from GitHub to verk was a tracker-to-tracker
+copy, which `/tracking-migrate` does not do. `verk import dynjandi-dev/dynjandi --apply` did it instead:
+every open issue kept its number as `DYN-<n>`, and the open owner checks became questions on `DYN-133`.
+The one planned feature, `DYN-7`, came across with its plan in the body. `/onboard` moved that plan into
+the plan field and the ledger into `verk phases`, the same day.
+
+**The GitHub issues are still open on GitHub**, as the record of that era. Nothing in the workflow reads
+or writes them any more. Closing them on GitHub is the owner's call, and so is when.
 
 ### Under the tracker answer
 
-**Nothing in the workflow names GitHub. This table is where it is named**, so that a different tracker is a
-rewrite of this section rather than of the skills. A command asks for the *fact*; this says how to read it.
+**Nothing in the workflow names verk. This table is where it is named**, so a different tracker means
+rewriting this section, not the skills. A command asks for the *fact*, and this table says how to read it.
+Every command is `verk`, run from a clone of this repository: the clone's `origin` binds it to the `DYN`
+project.
 
 | To know | Read |
 |---|---|
-| the backlog | open issues labelled `workflow:feature` |
-| whether a feature has a plan | whether the issue body holds a phase ledger |
-| whether a feature is being worked | whether the issue has an assignee |
-| which phases exist, in what order, depending on what | the issue body's phase ledger |
-| where a phase stands | that ledger row's Status column |
-| what a retired feature's outcome was | the closed issue — *completed* is shipped, *not planned* is dropped |
-| what kind of work it is | the issue's type — set by the workflow, read by nothing in it |
-| what gets planned next | the issue body's `Priority:` line |
-| which features have to land before this one | the issue's **blocked by** relationships |
-| how much a plan may hold | *How much a plan may hold* below — here that ceiling is the body's own hard limit |
-| how an issue is referenced | `#<n>`, in a commit, a pull request and a report, and the form a command that takes an issue accepts |
-| how a change closes one | **a keyword** — `Closes #<n>`, in the pull request body where there is one and in the commit message otherwise, acted on by the forge when the change reaches the default branch |
+| the backlog | open issues of kind `feature` in this repository: `verk ls --kind feature --repo dynjandi-dev/dynjandi` (add `--include body,blockers --json` for the one-query print). A `done` one has landed and waits only on its questions |
+| whether a feature has a plan | whether its plan field holds one: `plan: yes` in `verk show <n>`, a non-empty `plan` with `--json` |
+| whether a feature is being worked | whether the issue is **claimed**: `claimedBy` in `verk show <n> --json`. See *The claim* below |
+| which phases exist, in what order, depending on what | `verk phases <n>` |
+| where a phase stands | that phase's Status in `verk phases <n>`, written with `verk phase <n> <p> --status <status> --note <text>` |
+| what a retired feature's outcome was | the closed issue: state `closed` is shipped, `cancelled` is dropped. `verk ls --all` includes both |
+| what kind of work it is | the issue's kind (`feature`, `enhancement` or `bug`). **Unlike GitHub's type, the kind is read**: `feature` is the backlog bit. See *The kind* below |
+| what gets planned next | the issue's **priority** field, then its **rank** within that priority. `verk ls` already prints in that order |
+| which features have to land before this one | the issue's **blocked by** edges: `blockedBy` in `verk ls --include blockers --json` |
+| how much a plan may hold | *How much a plan may hold* below: verk's own limits, 262,144 characters in the plan field and 50 phases |
+| how an issue is referenced | `DYN-<n>`, in a commit, a pull request and a report. A command that takes an issue accepts `DYN-<n>` or a bare `<n>`. **Never write `#<n>`**: GitHub reads that as its own issue or pull request |
+| how a change closes one | **a keyword**: `Closes DYN-<n>` in the pull request description. When the pull request merges, verk lands the issue (`done`) and closes it once no question on it is open. A plain mention, `DYN-<n>`, only links it. A change with no pull request is closed by **a command**, `verk close <n> --reason completed`; a dropped feature always is, with `verk close <n> --reason not_planned` |
+| where a plan is written and read | **the plan field, not the body.** `verk edit <n> --plan-file -` writes it, and `verk show <n> --plan` reads it. The body stays the issue's description, with its `Size:` line, and the owner's notes. A write carries the version it was read at (`--version <n>`, default: read just now), and verk refuses it with exit 5 when the issue moved since. Re-read and redo it, never force it |
+| where an owner check goes | **a question on the feature's own issue**: `verk ask <n> --title <text> --body-file <path>`. Ask it before the pull request merges: verk then holds the landed issue `verifying` until the check is answered or waived, and a `completed` close is refused while it is open. `/answer-questions` works through them |
 
-**The ledger is one table, and it is the same one a plan document carries** — `#`, `Phase`, `Depends on`,
-`Status`, `Note`, with a `Files:` line in each phase's own section. Nothing about its shape changes between
-the two answers, which is why the commands below say *unchanged* far more often than they say *becomes*.
+**The ledger is the same table, kept by verk.** `verk phases <n>` prints `#`, `Phase`, `Status`,
+`Depends on` and `Note`, the same columns a plan document carries. `/feature-plan` sets the phase list once
+with `verk phases <n> --set-file <path>`, a JSON array of `{ "name", "dependsOn" }`, numbered in the order
+given, each depending only on lower numbers. `/feature-implement` moves one row at a time with `verk phase`.
+Each phase's `Files:` line stays in the plan's own section for that phase. **A Note is one line of at most
+500 characters**: verk refuses a longer one, and the sha is what it has to hold.
 
-**A closing row names the commit that carried the phase.** Under the working-tree answer the row travels
-inside the commit, so it cannot disagree with the code. A body edit cannot ride a commit, so evidence
+**A closing row names the commit that carried the phase.** A phase write cannot ride a commit, so evidence
 replaces that atomicity: a `done` row whose sha is in the branch is checkable, and a `done` row with no sha
 is a disagreement to stop on.
 
-**Repository:** `dynjandi-dev/dynjandi`
-**Backlog label:** `workflow:feature`
-**Planned label:** `workflow:planned`
+**Repository:** `dynjandi-dev/dynjandi`, in the verk project `DYN`
+**Backlog label:** none. Kind `feature` is the backlog bit
+**Planned label:** none. Nothing is applied when a plan lands
 
-**`feature` is this workflow's word, not a claim about kind.** [`workflow.md`](workflow.md) defines a
-feature as work you would want a history row for — so a bug large enough to plan is a feature, and the
-label says nothing about whether it is one. It is namespaced for exactly this reason, and so that it cannot
-collide with an `enhancement` or `feature` label this repository already uses.
+**The `DYN` project also holds `dynjandi-dev/dynjandi-core`, and that is its default repository.** Its
+issues share the numbering and show in every unfiltered `verk ls`. So **every listing passes
+`--repo dynjandi-dev/dynjandi`, and every `verk new` does too**. Without it the issue lands on
+`dynjandi-core`, whichever clone it was typed in.
 
-**This project's own labels are untouched.** An issue keeps everything it already carries; the workflow
-adds two bits and reads one of them.
+### The kind
 
-### The planned label — the backlog, legible from the list
+**`feature` is this workflow's word, and here it is also verk's kind.** [`workflow.md`](workflow.md)
+defines a feature as work you would want a history row for. So a bug large enough to plan is a feature, and
+putting it in the loop means setting its kind to `feature`. That is the one way this answer differs from
+GitHub's, where the label added a bit and left the reporter's type alone. Here the kind **is** the bit, so
+adopting an issue rewrites it: `verk edit <n> --kind feature`, plus `--state backlog` for one still in
+`triage`. Say so when adopting.
 
-**The backlog label says an issue is in the loop. The planned label says it has a plan**, and it exists
-for one reader: a person scanning the issues list, who cannot open every issue to find out which bodies
-hold a ledger. Both chips render on the row, so three states are readable without a click — the backlog
-label alone is an idea, both labels is planned and unstarted, and both plus an assignee is being worked.
+**`enhancement` and `bug` stay outside the loop.** They are `/orchestrate` work, or verk's own, and
+nothing in this workflow ranks or carries them.
 
-**The ledger in the body is still the fact. The label is a rendering of it, and nothing reads it.**
+**`/roadmap` opens an entry as** `verk new <name> --kind feature --state backlog --priority <p> --repo
+dynjandi-dev/dynjandi --body-file <path>`. The backlog state needs a kind, and an entry the owner asked to
+have filed is not `triage`.
 
-> **No ranking, refusal, selection, gate or report may branch on the planned label.** *Whether a feature
-> has a plan* is answered by the body, in the table above, by every command, every time. The workflow
-> would behave identically if every planned label in this repository were deleted tonight.
+### No planned label: verk renders it
 
-That clause is what keeps this a second *view* rather than a second *answer*, and it is the same standing
-this file already gives the issue's type — set by the workflow, read by nothing in it. `Priority:` is the
-near miss that shows the line is real: it **is** read, by one ranking, and it had to be argued for
-separately.
+**A plan is the plan field and the phases, and nothing else records it.** GitHub needed a second label so a
+person scanning the issues list could tell the tiers apart. verk shows it on every row: `verk ls` flags a
+feature with phases as `phases:<done>/<total>`, and `verk show` prints `plan: yes`. So **where a command
+would apply the planned label, there is nothing to apply.** Say nothing about it, and carry on.
 
-**Who writes it, and when:**
+### The claim
 
-| Command | Does |
-|---|---|
-| `/feature-plan` | **applies it**, in the same run that writes the plan into the body |
-| `/tracking-migrate` | applies it to a migrated feature that arrives with a plan already written |
-| `/roadmap` | **never** — an entry it opens is an idea, and an issue it adopts is somebody's report |
-| `/feature-implement`, `/feature-close`, `/feature-status`, `/orchestrate` | nothing. It is not removed on the way out, because a closed issue has left the list the label is read from |
+**Being worked is the claim, not the assignee.** verk keeps the two apart, and neither sets the other:
+the assignee is the person the issue belongs to, and the claim is who is working it now.
 
-**A label that disagrees with the body is a stop, and the body wins.** The write lands immediately after
-the body write rather than inside it, so the window is real and is the same one the ledger's own closing
-row lives with. Two disagreements, both for `/feature-status` to report and neither for it to resolve:
+- **`verk claim <n>` is a guarded write**: claiming an issue you already hold succeeds and changes
+  nothing, and one another holder has claimed is refused with exit 5, naming the holder. That is the
+  compare-and-swap an assignee never was. Assign-then-re-read is unnecessary, and a refusal is the hold.
+- **The first phase moves the issue to `started`** with `verk edit <n> --state started`. That also
+  assigns an unassigned issue to whoever moved it, and verk's own views read `started` as in flight.
+- **The heartbeat is `verk comment <n> --body <text>`**, at every phase boundary, as before.
+- **`/feature-close` releases the claim** with `verk release <n>`. A claim left behind by a crashed run
+  is not this workflow's to release: say whose it is and stop.
 
-- **A ledger in the body with no planned label** — an interrupted `/feature-plan`, or a plan somebody wrote
-  by hand. The feature is planned; the sticker is missing.
-- **A planned label on a body with no ledger** — a label applied by hand. The feature is not planned,
-  whatever the row says.
+### Priority and rank
 
-**Applying it is best-effort, exactly as the type and `blocked by` are**, and for once that is the same
-sentence rather than a similar one: applying an existing label needs **triage** on the repository, which is
-the identical bar `blocked by` names above. Where the write is refused, say so once and carry on.
+**Priority is the issue's field**: `urgent`, `high`, `medium` or `low`, set with
+`verk edit <n> --priority <p>`, defaulting to `medium`. **Rank orders issues within a priority**, moved
+with `verk rank <n> --before <m> | --after <m> --reason <text>`. `verk ls` prints in that order, so the
+manual order an issues list lacked exists again here.
 
-**Creating the label needs more than applying it, which is why only `/onboard` creates one.** Creating,
-editing and deleting labels need **write** access, and applying one to an issue does not create it — the
-write is refused outright when the name does not exist. So both labels are created once, by the command
-that runs before any work, and every command after it only ever applies what it finds.
+**`/feature-plan` reads the priority above every other ranking key, then the rank.** A `Priority:` line in
+a body imported from GitHub is a stale copy. The field wins, and nothing writes the line any more.
 
-On GitHub that is `gh issue edit --add-label` and `--remove-label` to apply, `gh label create` to make one
-and `gh label list` to see what this repository already uses. **A name that does not exist fails before the
-issue is touched** — `'<name>' not found`, resolved client-side ahead of the mutation — so a failed apply
-never leaves a half-labelled issue. Matching is case-insensitive.
+**Size and priority are different questions.** Size is effort, and stays a `Size:` line in the body,
+because verk has no field for it. Priority is importance, and leads.
 
-### The issue's type
+**Milestones are yours.** Nothing here creates, reads or writes one.
 
-**The workflow sets it and never reads it.** `/roadmap` guesses from the one or two lines it has when it
-opens the issue; `/feature-plan` corrects it once the research exists. Nothing else touches it, and **no
-refusal, no ranking and no report may branch on it.** The moment one does, this stops being metadata for
-your tracker and becomes a second vocabulary laid across the one in [`workflow.md`](workflow.md).
+### Blocked by: the order between features
 
-**Types:** `Task`, `Bug`, `Feature` — set at the `dynjandi-dev` organisation.
-
-**`Task` here is not [`workflow.md`](workflow.md)'s task.** That file uses *task* for work too small for
-the loop, handled by `/orchestrate`. An issue typed `Task` is still a workflow **feature**: it is in the
-loop and it will get a history row. The two words are unrelated, and inside the tracker the tracker's wins.
-
-**Best-effort in both directions.** A project with no types configured gets nothing. Setting a type needs
-push access and GitHub drops it silently without one, so it is never assumed to have landed. Neither case
-is worth a refusal — it is metadata, not a gate — and both are worth saying once.
-
-**An existing type is never overwritten.** An adopted issue keeps whatever its reporter set.
-
-### Priority
-
-**`Priority:` is a line in the issue body**, one of `Urgent`, `High`, `Medium`, `Low`. An issue without one
-ranks as `Medium`.
-
-It replaces something the working-tree answer gets structurally: **an issues list has no manual order.** In
-`roadmap.md` importance is expressed by moving a line, and `/feature-plan`'s ranking ends with *backlog
-order*. Here the issue number is creation order and nothing else is available, so the fact needs somewhere
-to live.
-
-**`/feature-plan` reads it, above every other ranking key.** Overriding the default order is the whole
-point of marking something urgent; a field that only broke ties between equally-prepared entries would not
-do the job it was added for.
-
-**Size and priority are different questions.** Size is effort and feeds a later ranking key; priority is
-importance and leads. Both are body lines and neither substitutes for the other.
-
-**Projects and milestones are yours.** Nothing here creates, reads or writes either one. Assign a milestone
-by asking for it, group issues on a board if you want one — the workflow will not notice and will not
-interfere.
-
-### Blocked by — the order between features
-
-**A dependency between two features is the tracker's own `blocked by` relationship**, set on the issue that
-has to wait and naming the issue it waits for. One write, and it is visible from both ends — the waiting
-issue reads *blocked by*, the one it waits for reads *blocking* — so nothing has to record the other
-direction and nothing can record it differently. On GitHub that is `gh issue edit --add-blocked-by` and
-`--remove-blocked-by`, `gh issue create --blocked-by`, and `blockedBy` as a JSON field on both `gh issue
-view` and `gh issue list` — **the whole backlog's order in one query.**
-
-**This is the one fact the working-tree answer has nowhere to keep.** There, order between features is read
-out of [`history.md`](history.md): a feature is unblocked once the thing beneath it has shipped, which is
-only ever knowable after the fact. A relationship states it while both are still pending, which is what
-turns *what should I pick up next* into something the backlog answers rather than something a person
-reconstructs from titles.
+**A dependency between two features is verk's blocked-by edge**: `verk block <n> <blocker>` sets it on the
+issue that has to wait, and `verk unblock <n> <blocker>` removes it. It is visible from both ends:
+`blocked by` on one, `blocking` on the other. verk refuses an edge that would close a loop.
+`verk ls --include blockers --json` carries every backlog issue's `blockedBy` in one query, and its `ready`
+flag already accounts for them.
 
 **Never a body line and never a comment.** A sentence saying *needs the export API first* is a second home
-for a fact the tracker already holds, and the two go out of step the moment one issue closes. The
-relationship is the record; prose about it is not.
+for a fact the tracker already holds, and the two go out of step the moment one issue closes.
 
-**Between features only.** Phases are rows in the ledger, in one body — they are not issues and they have
-no relationships. A phase's `Depends on` column and a feature's `blocked by` answer the same question at
-two scopes that never meet, and joining them would put the ledger back into separate objects.
+**Between features only.** Phases depend on each other inside one issue's ledger. A phase's `Depends on`
+and a feature's blocked-by answer the same question at two scopes that never meet.
 
-**Closing the blocker is the whole of clearing it.** A closed issue no longer blocks, so nothing in this
-workflow removes a relationship on the way out. The exception is a feature closed as *not planned*:
-whatever it was blocking has just been unblocked by something nobody is going to build, and the only thing
-that says so is the close reason.
+**Closing the blocker is the whole of clearing it.** A blocker that is `done`, `closed` or `cancelled` no
+longer blocks, so nothing in this workflow removes an edge on the way out. The exception is a feature
+closed as *not planned*: whatever it was blocking has just been unblocked by something nobody is going to
+build, and the only thing that says so is the close reason.
 
-**Best-effort, like the type.** Creating one needs triage permission on the repository, and it is available
-on GitHub Free, Pro, Team and Enterprise Cloud. Where the write is refused or the feature is absent, say so
-once and carry on — the relationship is how the backlog is read, not a gate anything passes.
+### Writes are versioned, so a stale one fails instead of overwriting
 
-### The body has a ceiling, and here it is enforced
-
-**The ceiling in *How much a plan may hold* below is this substrate's own limit**, not a budget this
-project picked — an issue body holds exactly that many characters and the API refuses the write at
-65,537. Everything that section says about measuring first, holding the reserve back and splitting rather
-than trimming applies here unchanged; what is different is the consequence of ignoring it.
-
-**The body is one write, so a failed one is the worst possible moment to learn the plan was too big** —
-the research is done and there is nowhere to put it. `/feature-plan` measures before writing.
-`/tracking-migrate` refuses a plan that will not fit rather than guessing at a split, names it with the
-margin, and leaves the split to happen in the tree first. `/feature-implement` shortens its own Note and
-writes the row anyway: the Status column is the phase's only home, and a row that never landed is state
-that is simply gone, while a note can be re-derived from the commit it names.
+**A field write carries the version it was read at**, and verk refuses it with exit 5 when somebody
+changed the issue since. This is the read-modify-write hazard GitHub's body had, handled by the tracker
+rather than by care. Re-read, redo the change against what is there now, and never retry blind. A phase
+write takes no version: the last write wins, and a feature has one writer, whoever holds the claim.
 
 ## How much a plan may hold
 
-**Plan size ceiling:** 65,536 characters
+**Plan size ceiling:** 262,144 characters
 **Ledger reserve:** 500 characters per phase row
 
 A plan is measured against the ceiling **before it is written**, with the reserve held back — the plan's
@@ -232,12 +184,17 @@ the phases and the risks of more than one piece of work.
 a second document, and linking out to a gist or a paste. The first throws away the research the plan
 exists to hold, to satisfy a number that was telling the truth; the other two give one plan two homes.
 
-**The number is the same under both answers, and that is deliberate.** Under the tracker answer it is the
-issue body's hard limit, so a plan that overruns it cannot be written at all. In the working tree nothing
-enforces it, which is not an advantage: a plan document over the same line is over the same line, and
-without this answer nothing in the tree ever says so. Holding one number also means a plan is portable —
-`/tracking-migrate` refuses to carry an oversized plan onto a tracker, and a repository that has been
-measuring never reaches that refusal.
+**The ceiling is verk's own limit, not a budget this project picked.** verk refuses a plan field over
+262,144 characters (`planMax`, counted in Unicode code points, as GitHub counts them), so a plan that
+overruns it cannot be written at all. Read from verk's source on 2026-12-13, and the same in the build
+this machine runs. It replaced 65,536, GitHub's issue-body limit, which this file held while GitHub was
+the tracker. **verk also holds at most 50 phases on one issue** (`phasesMax`): a plan with more is
+refused at `verk phases --set-file`, and it is the same scope signal as an oversized plan.
+
+**The reserve counts nothing verk stores in the plan.** Under verk the ledger lives in `verk phases`, and
+each Note is its own field of at most 500 characters, so a row's growth never reaches the plan field. The
+reserve stays as written, and it only makes the check more cautious than verk is. A plan carried back
+into the tree or onto GitHub would have to fit 65,536 again.
 
 `check` reports a plan over the line as a **note** and nothing more. It never proposes the split, and a
 note does not fail the check: an oversized plan is a scope finding, not structural breakage.
@@ -251,15 +208,15 @@ heartbeat are mechanisms, not preferences, and they live in the skills so an upd
 depends on the pushing one.
 
 **Which features are in flight across the repository.** Under the tracker answer that is the set of
-assigned issues; under the working-tree answer with worktrees it is `git worktree list`. Neither is
+claimed issues; under the working-tree answer with worktrees it is `git worktree list`. Neither is
 written down anywhere, and a file that tracked it would be a cache of something already true elsewhere.
 
 ## The rules that hold either way
 
 - **A feature never states its own status.** There is no `**Status:**` line in a plan document and none in
   an issue body. *Whether a feature is being worked* is read off the structure — a marker under one answer,
-  an assignee under the other — so there is never a second copy to go stale. An issue body holds the
-  problem before planning and the plan after, and never a claim about where the work stands.
+  a claim under the other — so there is never a second copy to go stale. Here the body holds the
+  problem and the plan field holds the plan, and neither holds a claim about where the work stands.
 - **A phase does state its status, in its ledger row, under both answers.** That is not the rule above
   bending: the ledger is the single home for phase status, and the four values are written rather than
   observed because no structure expresses `blocked`.
@@ -271,11 +228,10 @@ written down anywhere, and a file that tracked it would be a cache of something 
   whole by `/feature-close`. Nothing reads it, so there is no fact in it for a substrate to hold, and it is
   not a thing this file has an answer about.
 - **A bug is not a backlog entry**, under either answer. The backlog holds **features** — work you would
-  want a `history.md` row for. A defect goes wherever this project already files bugs, keeping this
-  project's own labels, and nothing in the workflow reads it, ranks it or carries it. The **backlog**
-  label above is the bit that puts an issue in the loop, and a bug is outside it — which is also why that
-  label is `/roadmap`'s to apply and no gate's. The planned label follows it and never leads: an issue that
-  is not in the backlog cannot be planned, so nothing applies the second without the first.
+  want a `history.md` row for. A defect is a verk issue of kind `bug`,
+  and nothing in the workflow reads it, ranks it or carries it. Kind `feature` is the bit that puts an
+  issue in the loop, and a bug is outside it — which is also why setting it is `/roadmap`'s and no
+  gate's.
 - **Neither `history.md` nor `archive/` is ever converted, in either direction.** Fabricating closed
   issues for features shipped months ago produces wrong dates, empty threads and an audit trail that looks
   real and is not. Under the tracker answer they stay as the frozen record of the era before the switch —
