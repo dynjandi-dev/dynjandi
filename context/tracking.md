@@ -50,7 +50,7 @@ project.
 |---|---|
 | the backlog | open issues of kind `feature` in this repository: `verk ls --kind feature --repo dynjandi-dev/dynjandi` (add `--include body,blockers --json` for the one-query print). A `done` one has landed and waits only on its questions |
 | whether a feature has a plan | whether its plan field holds one: `plan: yes` in `verk show <n>`, a non-empty `plan` with `--json` |
-| whether a feature is being worked | whether the issue is **claimed**: `claimedBy` in `verk show <n> --json`. See *The claim* below |
+| whether a feature is being worked | whether the issue is open and **claimed**: `claimedBy` in `verk show <n> --json`. See *The claim* below |
 | which phases exist, in what order, depending on what | `verk phases <n>` |
 | where a phase stands | that phase's Status in `verk phases <n>`, written with `verk phase <n> <p> --status <status> --note <text>` |
 | what a retired feature's outcome was | the closed issue: state `closed` is shipped, `cancelled` is dropped. `verk ls --all` includes both |
@@ -119,9 +119,13 @@ the assignee is the person the issue belongs to, and the claim is who is working
 - **The heartbeat is `verk comment <n> --body <text>`**, at every phase boundary, as before.
 - **The claim is held until the pull request merges**, not released at `/feature-close`. That is where
   the pull request opens, and review rounds still write to the branch after it, so a `started` issue with
-  an open pull request is not claimable by another session. Once it has merged, `verk release <n>`
-  clears it. A claim left behind by a crashed run is not this workflow's to release: say whose it is and
-  stop.
+  an open pull request is not claimable by another session. **Whoever sees the pull request end releases
+  the claim** with `verk release <n>`: the session answering its review (`/orchestrate --pr`, or the loop
+  watching it) once it reads `MERGED` or `CLOSED`, otherwise the owner by hand.
+- **A claim only counts on an open issue.** One left on a `done`, `closed` or `cancelled` issue is a
+  release nobody ran, not work in flight: every reading of *being worked* ignores it, and anyone may clear
+  it. A claim on an open issue that nobody is working is a crashed run's, and is not this workflow's to
+  release: say whose it is and stop.
 
 ### Priority and rank
 
@@ -214,7 +218,7 @@ heartbeat are mechanisms, not preferences, and they live in the skills so an upd
 depends on the pushing one.
 
 **Which features are in flight across the repository.** Under the tracker answer that is the set of
-claimed issues; under the working-tree answer with worktrees it is `git worktree list`. Neither is
+claimed issues that are still open; under the working-tree answer with worktrees it is `git worktree list`. Neither is
 written down anywhere, and a file that tracked it would be a cache of something already true elsewhere.
 
 ## The rules that hold either way
