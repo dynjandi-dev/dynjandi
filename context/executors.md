@@ -40,11 +40,12 @@ read-only tools, `opus` at high effort. A host that does not load that directory
 
 ## Branch and worktree
 
-**A feature's worktree is created by `worktree branch feature/<n>-<slug> --source origin/main --install`**,
+**Take the claim first: `verk claim <n> && worktree branch feature/<n>-<slug> --source origin/main --install`**,
 run from the main checkout, where `<n>` is the verk number of `DYN-<n>` and `<slug>` its kebab-case name.
-It is removed by `worktree remove feature/<n>-<slug>`, and the live-session probe is
-`worktree list --agents`. **Right after it, take the claim: `verk claim <n>`**, and move the issue to
-`started` with `verk edit <n> --state started` when the first phase opens (see [`tracking.md`](tracking.md)).
+The claim goes first so a refusal leaves nothing behind: no branch, no tree, no agent started on a feature
+somebody else holds. The tree is removed by `worktree remove feature/<n>-<slug>`, and the live-session probe
+is `worktree list --agents`. The issue moves to `started` with `verk edit <n> --state started` when the
+first phase opens (see [`tracking.md`](tracking.md)).
 `--github` is not used: verk issues opened after the switch have no GitHub twin, and `worktree` has no
 verk provider.
 
@@ -70,7 +71,7 @@ session in every tree. The feature form was run by `/onboard` on 2026-12-13 (3.2
 agreement, as `feature/0-onboard-probe` with `--no-open` added. It was created from `origin/main` with `.env`
 copied and the install done, checked clean, and removed with `--force`, branch included. No issue was
 claimed and nothing was pushed. The `--github <n> --assign` form it replaces was the answer while
-GitHub Issues was the tracker. The release form's were run by `/onboard` on 2026-10-19, with the user's agreement, as
+GitHub Issues was the tracker. The release form's create and remove commands were run by `/onboard` on 2026-10-19, with the user's agreement, as
 `release/onboard-probe` from `origin/main`: created, checked clean with the pending notes and the
 changesets CLI in place, and removed, branch included. Nothing was pushed.
 

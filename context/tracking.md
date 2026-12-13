@@ -30,7 +30,10 @@ nothing in the tree to migrate (`roadmap.md`, `history.md`, `drafts/`, `plans/` 
 nothing), so no `/tracking-migrate` was ever owed. The move from GitHub to verk was a tracker-to-tracker
 copy, which `/tracking-migrate` does not do. `verk import dynjandi-dev/dynjandi --apply` did it instead:
 every open issue kept its number as `DYN-<n>`, and the open owner checks became questions on `DYN-133`.
-The one planned feature, `DYN-7`, came across with its plan in the body. `/onboard` moved that plan into
+The backlog came across whole: `verk ls --kind feature --repo dynjandi-dev/dynjandi` lists `DYN-7` and
+`DYN-130`, the same two issues `label:workflow:feature` held open on GitHub. Checked on 2026-12-13, when
+GitHub's `Feature` type and the label also agreed on every open issue, so the kinds come out the same
+whichever of the two the import read. The one planned feature, `DYN-7`, came across with its plan in the body. `/onboard` moved that plan into
 the plan field and the ledger into `verk phases`, the same day.
 
 **The GitHub issues are still open on GitHub**, as the record of that era. Nothing in the workflow reads
@@ -114,8 +117,11 @@ the assignee is the person the issue belongs to, and the claim is who is working
 - **The first phase moves the issue to `started`** with `verk edit <n> --state started`. That also
   assigns an unassigned issue to whoever moved it, and verk's own views read `started` as in flight.
 - **The heartbeat is `verk comment <n> --body <text>`**, at every phase boundary, as before.
-- **`/feature-close` releases the claim** with `verk release <n>`. A claim left behind by a crashed run
-  is not this workflow's to release: say whose it is and stop.
+- **The claim is held until the pull request merges**, not released at `/feature-close`. That is where
+  the pull request opens, and review rounds still write to the branch after it, so a `started` issue with
+  an open pull request is not claimable by another session. Once it has merged, `verk release <n>`
+  clears it. A claim left behind by a crashed run is not this workflow's to release: say whose it is and
+  stop.
 
 ### Priority and rank
 
@@ -221,7 +227,7 @@ written down anywhere, and a file that tracked it would be a cache of something 
   bending: the ledger is the single home for phase status, and the four values are written rather than
   observed because no structure expresses `blocked`.
 - **The ledger row lands with the work, or names it.** Under the working-tree answer the row and the code
-  it describes are one commit. A body edit cannot be, so under the tracker answer the closing row carries
+  it describes are one commit. A phase write cannot be, so under the tracker answer the closing row carries
   the commit's sha and is checkable against the branch instead.
 - **`done` is a verdict about the gates**, not about git and not about the tracker.
 - **`notes.md` is a file in the working tree under both answers**, written by a phase's review and deleted

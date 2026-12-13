@@ -31,8 +31,8 @@ fallback when that section is empty. *Which* invocation is not this file's busin
 **The worktree is where the work happens; the issue's verk claim is the claim.** Workflow state lives in
 the issue tracker ([`tracking.md`](tracking.md)), so there is no `active` marker in a file for a tree to own.
 A feature is being worked when its issue is claimed (`verk claim`), and that is readable from every tree
-at once. The invocation in [`executors.md`](executors.md) creates the tree, and the claim is taken right
-after it.
+at once. The invocation in [`executors.md`](executors.md) takes the claim first and creates the tree only
+once it holds, so a refused claim leaves no tree behind.
 
 **Nothing records which features are in flight.** The claimed issues say which features are being worked, and
 `git worktree list` — or `worktree list --agents`, which also shows the session living in each tree — says
