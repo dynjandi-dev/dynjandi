@@ -40,8 +40,14 @@ read-only tools, `opus` at high effort. A host that does not load that directory
 
 ## Branch and worktree
 
-**A feature's worktree is created by `worktree branch --github <n> --assign`**, run from the main
-checkout, removed by `worktree remove <branch>`, and the live-session probe is `worktree list --agents`.
+**Take the claim first: `verk claim <n> && worktree branch feature/<n>-<slug> --source origin/main --install`**,
+run from the main checkout, where `<n>` is the verk number of `DYN-<n>` and `<slug>` its kebab-case name.
+The claim goes first so a refusal leaves nothing behind: no branch, no tree, no agent started on a feature
+somebody else holds. The tree is removed by `worktree remove feature/<n>-<slug>`, and the live-session probe
+is `worktree list --agents`. The issue moves to `started` with `verk edit <n> --state started` when the
+first phase opens (see [`tracking.md`](tracking.md)).
+`--github` is not used: verk issues opened after the switch have no GitHub twin, and `worktree` has no
+verk provider.
 
 **A branch with no issue — `/release`'s — is created by
 `worktree branch release/<name> --source origin/main --no-open --install`**, removed by
@@ -52,18 +58,20 @@ and starts no agent: the session that typed `/release` works inside it. `--sourc
 `/release`, or its Gate 1 runs on a different commit from the one the branch starts at.
 
 `worktree` is [`@northguild/worktree`](https://github.com/northguild/worktree), installed globally on this
-machine (2.1.2). From an issue number it names the branch `feature/<n>-<slug>` and puts the tree at
-`../dynjandi.worktrees/feature/<n>-<slug>` beside the main checkout.
+machine (3.2.0). It puts the tree at `../dynjandi.worktrees/feature/<n>-<slug>` beside the main checkout,
+copies `.env`, runs `pnpm install`, and opens it the way this machine's `worktree` config says (a Herdr
+space with an agent).
 
-**`--assign` assigns the issue to whoever runs it**, and under [`tracking.md`](tracking.md)'s answer an
-assignee is the claim that a feature is being worked — so the issue reads as claimed from the moment its
-tree exists, before it has a plan. `/feature-implement`'s claim step accepts an issue already assigned to
-the same account and holds one assigned to anybody else.
+**The claim is verk's, not the tree's.** Under [`tracking.md`](tracking.md)'s answer `verk claim` is
+what says a feature is being worked, and it is a guarded write: `/feature-implement`'s claim step succeeds
+on an issue this account already holds and is refused, naming the holder, on one anybody else holds.
 
-The probe was run by `/onboard` on 2026-09-30 and again on 2026-10-19 (2.1.2), reporting the session in
-every tree. The issue form's create and remove commands were not run by `/onboard` — they assign a real
-issue — and are recorded from the user's answer and the shape of the tree `feature/1-sdk-ecosystem` was
-created as. The release form's were run by `/onboard` on 2026-10-19, with the user's agreement, as
+The probe was run by `/onboard` on 2026-09-30, 2026-10-19 (2.1.2) and 2026-12-13 (3.2.0), reporting the
+session in every tree. The feature form was run by `/onboard` on 2026-12-13 (3.2.0), with the user's
+agreement, as `feature/0-onboard-probe` with `--no-open` added. It was created from `origin/main` with `.env`
+copied and the install done, checked clean, and removed with `--force`, branch included. No issue was
+claimed and nothing was pushed. The `--github <n> --assign` form it replaces was the answer while
+GitHub Issues was the tracker. The release form's create and remove commands were run by `/onboard` on 2026-10-19, with the user's agreement, as
 `release/onboard-probe` from `origin/main`: created, checked clean with the pending notes and the
 changesets CLI in place, and removed, branch included. Nothing was pushed.
 

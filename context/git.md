@@ -28,12 +28,13 @@ fallback when that section is empty. *Which* invocation is not this file's busin
 
 ### Under the worktree answer
 
-**The worktree is where the work happens; the issue's assignee is the claim.** Workflow state lives in the
-issue tracker ([`tracking.md`](tracking.md)), so there is no `active` marker in a file for a tree to own —
-a feature is being worked when its issue is assigned, and that is readable from every tree at once. The
-invocation in [`executors.md`](executors.md) creates the tree and assigns the issue in one step.
+**The worktree is where the work happens; the issue's verk claim is the claim.** Workflow state lives in
+the issue tracker ([`tracking.md`](tracking.md)), so there is no `active` marker in a file for a tree to own.
+A feature is being worked when its issue is claimed (`verk claim`), and that is readable from every tree
+at once. The invocation in [`executors.md`](executors.md) takes the claim first and creates the tree only
+once it holds, so a refused claim leaves no tree behind.
 
-**Nothing records which features are in flight.** The assigned issues say which features are claimed, and
+**Nothing records which features are in flight.** The claimed issues say which features are being worked, and
 `git worktree list` — or `worktree list --agents`, which also shows the session living in each tree — says
 which trees exist. Both are read fresh. A file tracking either would be a cache of something already true
 elsewhere, and it would be wrong in the one case you reach for it: a crashed run, or a tree removed by hand.
@@ -45,8 +46,8 @@ elsewhere, and it would be wrong in the one case you reach for it: a crashed run
 
 **The agent pushes and opens a pull request.** Once, at `/feature-close` — never per phase. By then the
 branch carries the whole feature: every phase's code and the documentation each one made true again. The
-pull request's body is the plan's summary and the phases it landed, and carries `Closes #<issue>` so the
-merge closes the feature's issue — the tracker's equivalent of the `history.md` row and the `archive/` move.
+pull request's body is the plan's summary and the phases it landed, and carries `Closes DYN-<n>` so the
+merge lands the feature's issue in verk — the tracker's equivalent of the `history.md` row and the `archive/` move.
 
 ## What a pull request carries
 
