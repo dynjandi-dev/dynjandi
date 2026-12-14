@@ -40,8 +40,8 @@ when is this section's.** Where that row is absent, the answer is GitHub's keywo
 once and name `/onboard`. Name the issue in the form *how an issue is referenced* gives, wherever this
 command writes it.
 
-**Where the close is a command, it runs when a keyword would fire: once the change reaches the default
-branch.** Put no keyword anywhere, and nothing else will run it.
+**Where the close is a command, it runs when the keyword answer would close: on merge where a pull
+request carries the change, here otherwise.** Put no keyword anywhere; nothing else will run it.
 
 - **[`context/git.md`](../../../context/git.md) says the agent pushes and opens a pull request** → run
   nothing here. Name the command in the pull request body, as the line to run once it merges, and again
@@ -64,7 +64,7 @@ those answers it never gets there.
 that is the wrong outcome for an idea that will not be built — the two close reasons are how this answer
 records what `history.md`'s Outcome column used to.
 
-This is the only place `git.md`'s answer changes what this command does, and it is why
+Only *Who closes it* turns on `git.md`'s answer in this file, and that is why
 [`context/tracking.md`](../../../context/tracking.md) recommends pairing this substrate with the push
 answer rather than requiring it.
 
@@ -94,4 +94,5 @@ Name them in the closing comment and in the report, and **leave the relationship
 and its reason are the only explanation a person will find when they open one of those issues next month.
 
 **Then push, if `git.md` says so.** Unchanged, except that the pull request body links the issue rather
-than an archived path, and carries the keyword only where *Who closes it* puts one there.
+than an archived path, and carries the keyword only where *Who closes it* puts one there, or the command to
+run on merge.

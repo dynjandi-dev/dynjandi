@@ -161,13 +161,21 @@ reviewing the diff. Say what changed for them and stop: no phase-by-phase accoun
 rationale that belongs in the plan. If it needs a paragraph, the thing to link is the plan, not to inline
 it.
 
-Then, either way: **propose the bump level for each note and confirm it with the user.** That is a
-per-change judgment rather than policy, and it is the one thing in this file that is asked rather than
-read. Use your runtime's question mechanism if it has one.
+Then, either way: **propose the bump level for each note, with a one-line reason, and confirm it as that
+file's *When a note's level is confirmed* answer says.** A level is a per-change judgment rather than
+policy; how often it is put to the user is policy. Use your runtime's question mechanism if it has one.
+
+- **Always**, or no such section → confirm every note.
+- **Major only** → confirm a note proposed as `major`; keep the rest at the level proposed and carry on.
+- **Never** → ask nothing.
+
+Where a note is put to the user:
 
 - **The user changes a level** → amend the note and say so.
 - **The user declines a note entirely** → write none, and **say in the report that the feature retired
   with no note and why.** That is their call about their own release; doing it quietly is not.
+
+**A level nobody confirmed is named with its reason** in the report and the pull request body.
 
 **Retiring a feature is not shipping it.** The note rides this hand-over; the change reaches users on
 whatever event that file's *what a release ships* answer names, which is somebody's deliberate act and not
@@ -221,8 +229,8 @@ this feature's — including ones other people wrote for work they have not ship
 say what version each package lands on, and confirm. Then run it exactly once: it cannot be run twice, the
 notes are deleted as it goes, and for a path that deploys this is the act that ships it.
 
-**The level confirmed a moment ago is now final, and say so while asking it.** That confirmation sits where
-it does because a note is cheap to correct right up to the release — and this flag deletes the gap it was
+**The level chosen a moment ago is now final, and say so while asking it.** It is chosen where it is
+because a note is cheap to correct right up to the release — and this flag deletes the gap it was
 relying on. Under `--release` the level chosen is the version that publishes, and for a path that deploys
 it is what puts the change in front of users on the merge.
 
@@ -248,10 +256,14 @@ is the only command in the workflow that acts on that answer.
 
 - **Neither** → stop here. Report what changed and hand it over.
 - **The agent pushes and opens a pull request** → push this feature's branch and open the pull request. Its
-  body is the plan's summary and the phases it landed; link the archived plan at its **new** path, the one
-  the sweep just rewrote everything else to. **It carries the label *What a pull request carries* names**,
+  body is the plan's summary, the phases it landed and any level nobody confirmed; link the archived
+  plan at its **new** path, the one the sweep just rewrote everything else to. **It carries the label *What a pull request carries* names**,
   in the same file — and where that names none, or names one this repository does not have, say so and
   leave the pull request as it is. A finished feature does not fail on a label.
+
+**Check Gate 1's record first**, per *Gate 1 leaves a record* in
+[`context/workflow.md`](../../../context/workflow.md): a commit on the branch that fails it is a stop,
+named, before anything is pushed. A user who overrides has been told what shipped without one.
 
 **A plain push of this feature's branch, and nothing else.** If it will not fast-forward, **stop and say
 so** — force-pushing, pushing to the default branch and rewriting published history are asked for by name
@@ -259,8 +271,8 @@ each time, under every answer, and this command has not been given that. That th
 a finished feature does not change it.
 
 **Both gates have already passed on every phase** — that is what the ledger check at the top of this mode
-enforced. A pull request is where finished work goes to be read by a person, not where unfinished work goes
-to be verified.
+enforced, and the record is what shows it to someone who was not there. A pull request is where finished
+work goes to be read by a person, not where unfinished work goes to be verified.
 
 **Nothing merges it.** This command does not merge the pull request, delete the branch, or remove the
 worktree. Under the worktree answer all three happen after the merge, and removing a stale tree is the job

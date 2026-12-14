@@ -197,7 +197,9 @@ open question rather than a number for the implementation to supply.
 
 **Two findings follow, and Gate 2 raises them whatever the suite says:** an expected value with no
 traceable source, and a rule the code implements that no test asserts. Neither is visible to Gate 1 — the
-first passes, and the second is behaviour nothing would fail if it stopped.
+first passes, and the second is behaviour nothing would fail if it stopped. **A test written to pin such a
+rule counts once it has been seen failing with the rule broken** — the change undone, and the failure
+recorded by whoever wrote it — since one that passes either way pins nothing.
 
 Testing behaviour at a seam rather than internals is the standards tree's rule and not this one's; the
 phase's `Standards:` line names the file that carries it.
@@ -303,6 +305,18 @@ that broke it. Never carry a copy of those commands and never invent one. A miss
 faked. Exit 0 is the verdict regardless of what any summary text claims. If `verify.md` does not exist, stop
 and say so.
 
+**Gate 1 leaves a record, not a claim.** The commit that carries the work ends with one line per section,
+`Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then `Gate-1-Tree: <hash>`: `git write-tree`
+once the change is staged, the tree that commit holds when it is made. Where the user commits, hand them
+the `Gate-1:` lines for their message. **Before `/feature-close` or `/orchestrate --pr` pushes**, every
+commit not on the remote's default branch, merges and the commits `/feature-close` makes itself aside,
+carries `Gate-1:` lines with every exit `0`, and any `Gate-1-Tree:` lines include its own tree; a commit
+rewritten since holds what the gate never ran on. Otherwise stop and name the commits. One made by hand is
+among them, since this push would publish it as gated; an override is the user's. Merging the default
+branch in keeps every record whole. After a rebase, re-run Gate 1 at each named commit and reword its
+record, which keeps the tree; on a pushed branch that is a rewrite, asked for by name. No hook does this:
+a person's own push is theirs.
+
 **Gate 2 — review.** Dispatch per [`executors.md`](executors.md). Every verdict needs concrete evidence —
 file paths, command output — and every item in it is **blocking or it is not.** A `FAIL` is looped back on.
 Cap: two loops, then the phase goes `blocked` and the run escalates; a test-only fix is made in-host first. **Escalating is not a substitute for
@@ -331,7 +345,7 @@ holds no status, gates nothing, and is read by no command.
 | End | When | Where the record lives |
 |---|---|---|
 | **fixed** | the loopback fixes it and the gate re-passes | nowhere — there is nothing left to record |
-| **`blocked`** | the gate hit its cap, or it cannot be fixed in this phase | the phase's own ledger row: status `blocked`, the reason in its Note |
+| **`blocked`** | the gate's cap stood, or it cannot be fixed in this phase | the phase's own ledger row: status `blocked`, the reason in its Note |
 | **filed** | it is real work that outlives this phase, and it was there before | a bug, or a backlog entry — see *A bug is not a backlog entry* |
 
 **A non-blocking observation has two ends, and kind decides which** — not size, and not how interesting it

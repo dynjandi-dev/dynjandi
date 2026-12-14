@@ -83,7 +83,9 @@ with a user-visible fix shipping unannounced, and nothing goes red when it does.
 
 The table still governs. For each path this change touches, write a note where that path's *deserves a note
 when* column says one is deserved — so a docs typo gets nothing, because the column says so — and **propose
-the level and confirm it** before writing. **Say which paths you checked and what each one owed**, including
+the level, with a one-line reason, and confirm it before writing as often as that file's *When a note's
+level is confirmed* answer says**: every note under *always* or with no such section, a `major` alone
+under *major only*, none under *never*. **Say which paths you checked and what each one owed**, including
 when the answer is *none*. A path the table does not cover is named rather than guessed at: write no note
 for it and name `/onboard`. Name no release tool; that file says what records a note here.
 
@@ -152,7 +154,7 @@ tightens a test, one targeted edit with no line outside the tests, is made in-ho
 the same reviewer confirm that edit alone. Once per gate. A test that fails because the code is wrong is not
 test-only. If the confirmation does not pass, the cap stands.
 
-At the cap: **stop and hand back.** This command has no ledger to write a `blocked` row into, so the record
+When the cap stands: **stop and hand back.** This command has no ledger to write a `blocked` row into, so the record
 is the working tree plus the report: leave the change exactly where it is, uncommitted, and say what failed,
 what was tried, and what the last feedback was. **If the work is still worth doing, it is a bug** — file it
 wherever this project files bugs and name it. **Never the backlog label**, for the reason in
@@ -182,10 +184,12 @@ is already checked out. **A worktree answer is not permission to move an ad-hoc 
 own**; that is the commonest way this rule gets read backwards, and **the flag does not change it** — step 7
 pushes a branch and creates no tree.
 
-- **The user commits** → leave the change **unstaged** in the working tree and hand it over. Staging it is
-  not a head start; it is half a commit. **Under `--pr`, go to step 7 instead**: a pull request with nothing
-  committed to it is not a smaller version of this flag, it is nothing.
-- **The agent commits** → one commit, at the granularity that file names.
+- **The user commits** → leave the change **unstaged** in the working tree and hand it over, with Gate 1's
+  `Gate-1:` lines for their message. Staging it is not a head start; it is half a commit. **Under `--pr`,
+  go to step 7 instead**, whose commit carries Gate 1's record as the next bullet's does: a pull request
+  with nothing committed to it is not a smaller version of this flag, it is nothing.
+- **The agent commits** → one commit, at the granularity that file names, carrying Gate 1's record per
+  *Gate 1 leaves a record* in [`context/workflow.md`](../../../context/workflow.md).
 
 **Run from an issue, the change is what closes it**, by *how a change closes one* in
 [`context/tracking.md`](../../../context/tracking.md) — the close then rides the change instead of being a
@@ -248,11 +252,12 @@ stopped you**, when:
   are spent.** Nothing is committed and nothing is pushed: a pull request is where finished work goes to be
   read by a person, not where unfinished work goes to be verified. Step 5's handback is unchanged — the
   change stays in the tree.
+- **a commit on the branch fails the record check** in *Gate 1 leaves a record*, run before every push.
 - **the push will not fast-forward**, or the repository has no remote to push to.
 
-**Step 2's release-note ask still happens.** The level is a judgment and `release.md` has it confirmed
-before the note is written; this flag names where the run ends, not that nobody is reading. A run that
-waits there is working as intended.
+**Step 2's release-note ask still happens** wherever `release.md`'s answer asks one. How often a level
+is confirmed is that file's answer, not this flag's; this flag names where the run ends, not that nobody
+is reading. A run that waits there is working as intended.
 
 ### What the flag is not
 
@@ -291,7 +296,8 @@ loopbacks, any non-blocking observations the review raised — which die here �
 outlived the change, any backlog entry step 4's `/roadmap` added — or only *proposed*, with the
 `/roadmap "…"` line to type, where its ask was declined or could not be made — how each issue it ran from
 is closed, by the keyword in the commit or the command that ran, or the line still to type — and any
-release note written, with the paths that were checked and owed nothing.
+release note written, with its level and the reason for it, and the paths that were checked and owed
+nothing.
 
 **Under `--pr`**, also the branch that was pushed and the pull request that was opened — or the line in
 step 7 that stopped short of one — plus what [`review.md`](review.md) says each round reports, and that

@@ -39,7 +39,7 @@ Read [`context/workflow.md`](../../../context/workflow.md) for the tier model.
 | [`context/executors.md`](../../../context/executors.md) | how this project dispatches a coder and a reviewer, and the exact command that makes a branch or a worktree |
 | [`context/git.md`](../../../context/git.md) | who commits, where work lands, whether it is pushed, what a pull request carries, and at what granularity |
 | [`context/tracking.md`](../../../context/tracking.md) | where the backlog, the plans and the phase ledgers live |
-| [`context/release.md`](../../../context/release.md) | what a change here announces and to whom, what records a note, and how often |
+| [`context/release.md`](../../../context/release.md) | what a change here announces and to whom, what records a note, how often, and when its level is confirmed |
 | [`context/stack.md`](../../../context/stack.md) | runtime, audience, layout, conventions, and the index of where this project documents itself |
 | [`AGENTS.md`](../../../AGENTS.md) | pruned, on confirmation, of what moved into those six. The region between the `ai-workflow` markers is never touched |
 
@@ -670,13 +670,17 @@ every command dutifully writes a note, and no version ever moves. If step 4 of t
 publishes or deploys, say so plainly and write it into the *what a release ships* section rather than
 leaving it implied.
 
-### Then granularity, and what a release ships
+### Then granularity, when a level is confirmed, and what a release ships
 
 - **Granularity** — *once per feature* (the shipped answer, written by `/feature-close`) or *per phase*
   (written by `/feature-implement`, for a repository that cuts a release about as often as it merges, so one
   phase is one entry somebody reads). It is one answer for the project, not a column in the table: it says
   what leaves this repository as a unit. Say that `/orchestrate` has neither value and treats the change as
   the unit.
+- **When a note's level is confirmed** — *always*, *major only* or *never*. **Ask only where the sweep
+  found something that records notes**; otherwise write the shipped *always* and say why nothing was
+  asked. Offer *major only* first, for the reason the notes file gives: the level is in the pull
+  request's diff, and a run nobody watches should not stop on every `patch`.
 - **What a release ships, and on what event** — fill in what bumps a version, what tags, what cuts a
   release, what publishes and what deploys, one line each, and write "nothing yet" where that is the truth.
   **Nothing in this workflow does any of the five on its own initiative** — `/release` runs the *Bump* wire

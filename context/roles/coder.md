@@ -67,7 +67,10 @@ For each slice, in order:
 your notes for the reviewer. The reviewer treats an expected value with no traceable source as a finding
 even when the suite is green, so a value you could not source is something to raise rather than to assert.
 **A rule you implement that no test asserts is the same kind of finding** — if nothing would fail when the
-rule stopped holding, name it and say where it could be pinned.
+rule stopped holding, name it and say where it could be pinned. **A test you add to pin such a rule counts
+once it has failed with the rule broken:** undo the change that implements it, run the test, and restore it,
+then put what the failing run printed in your notes for the reviewer. Undo it by hand, or with the file copied
+aside, never with a git command that discards working-tree changes: the work may exist nowhere else.
 
 **Say when none of this applies.** Documentation, configuration, and wiring that only passes a value
 through have no behaviour of their own to observe, and a test written first against them tests the
