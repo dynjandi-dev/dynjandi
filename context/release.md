@@ -113,14 +113,16 @@ there is no note left to correct. A level is cheap right up to that confirmation
 
 Set by `/onboard` on 2026-12-14, with the update to 0.34.0.
 
-**Major only.** A note is written at the level the command recommends and the work carries on. Only a
-proposed `major` is confirmed with the user first.
+**Breaking levels only: `major`, and `minor` on a `0.x` path.** A note is written at the level the command
+recommends and the work carries on, **except** a note proposed at a breaking level, which is confirmed with
+the user first. This is the shipped *Major only* answer **extended**, and a command that routes on that
+answer must take the extension with it: **a proposed `minor` on `@dynjandi/sdk`, `@dynjandi/cli` or
+`@dynjandi/focal-picker` is asked**, exactly as a `major` is.
 
-**While a path is `0.x`, its breaking level is `minor`, and that is confirmed too.** The table above makes
-a breaking change on a `0.x` path a `minor`, never a `major` — and `@dynjandi/sdk`, `@dynjandi/cli` and
-`@dynjandi/focal-picker` are all `0.x`. So a proposed `minor` on a `0.x` path is confirmed with the user
-exactly as a `major` is; a `patch` (additions and fixes) is not asked. From `1.0` a path follows the plain
-answer.
+**Why the extension.** The table above makes a breaking change on a `0.x` path a `minor`, never a `major`,
+and all three of those packages are `0.x`, so a plain *Major only* would never ask about a breaking change
+here. A `patch` (additions and fixes) is not asked. From `1.0` a path's breaking level is `major` and it
+follows plain *Major only*.
 
 **A file without this section reads as *always*.** An install from before the answer existed keeps asking
 until `/onboard` writes it. Where a level is not confirmed, the report and the pull request body name it
