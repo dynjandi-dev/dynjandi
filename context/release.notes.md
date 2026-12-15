@@ -104,6 +104,30 @@ The paragraphs that follow the answer in the stub — one answer for the project
 the change as the unit, the bump level confirmed where the note leaves the machine — are live prose and
 stay under either answer.
 
+## When a note's level is confirmed
+
+**Shipped as:** always, which is what every command did before this answer existed. Set it only where
+something records notes; with nothing to write, there is no level to confirm.
+
+**Major only is the answer to offer.** The note is a file in the pull request's diff, so its level is in
+front of whoever reviews the change and can be changed there; a run nobody is watching otherwise stops on a
+question that nearly always confirms the recommended `patch` or `minor`. A `major` breaks somebody's
+install, so it is still asked.
+
+### The three answers, copy-ready
+
+**Always.** Every note's bump level is proposed and confirmed with the user before the note leaves this
+machine, whichever command wrote it.
+
+**Major only.** A note is written at the level the command recommends and the work carries on. Only a
+proposed `major` is confirmed with the user first.
+
+**Never.** A note is written at the level the command recommends, and nothing is asked.
+
+Keep the stub's paragraph under whichever answer you write: under the last two, the report and the pull
+request body name each note's level and its one-line reason, and `/release` still shows every level
+before it is final.
+
 ## What a release ships, and on what event
 
 **Shipped as:** nothing here ships on a merge. Like the first answer in the stub it meets the standard

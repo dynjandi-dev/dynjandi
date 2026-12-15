@@ -108,10 +108,11 @@ and what level it carries. Then, from [`context/release.md`](../../../context/re
 Then confirm, using your runtime's question mechanism if it has one.
 
 **Every level is now final, and say so while asking.** [`context/release.md`](../../../context/release.md)
-has the level confirmed where a note is written rather than here, on the reasoning that a note is a tracked
-file publishing nothing and a wrong level is cheap to correct right up to the release. **This command is
-that release.** A level that looks wrong is corrected by editing the note before the script runs, and after
-it there is nothing left to edit — the note is gone and the version has moved.
+has the level chosen where a note is written, and confirmed there as often as it says, rather than here,
+on the reasoning that a note is a tracked file publishing nothing and a wrong level is cheap to correct
+right up to the release. **This command is that release.** A level that looks wrong is corrected by
+editing the note before the script runs, and after it there is nothing left to edit — the note is gone
+and the version has moved.
 
 **Where that file records no answer for a path this release moves**, name the path, say the answer is
 missing, and name `/onboard`. Do not guess at what the merge does to it, and do not hold up the release

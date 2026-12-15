@@ -99,8 +99,8 @@ repository rather than of the path a change happened to touch.
 plan and no ledger, so *per phase* and *once per feature* are both unreadable there: **the change is the
 unit.** It still consults the table above, so a docs typo gets no note because column three says so.
 
-**The bump level is confirmed where the note leaves this machine, not where it is written.** A note is a
-tracked file that publishes nothing until a version moves, so the level is cheap to correct right up to the
+**The bump level is confirmed where the note leaves this machine, not where it is written**, as often as
+the next answer says. A note is a tracked file that publishes nothing until a version moves, so the level is cheap to correct right up to the
 release. `/feature-close` shows the notes a feature carries and confirms their levels — writing them under
 *once per feature*, reading what the phases wrote under *per phase* — and [`git.md`](git.md)'s
 *Push and pull request* answer decides whether that is the last moment before a push or before a handover.
@@ -108,6 +108,25 @@ release. `/feature-close` shows the notes a feature carries and confirms their l
 **`/release` is where that gap finally closes, and it says so while asking.** It lists every note it is
 about to consume — including ones written for work somebody else has already merged — and after it has run
 there is no note left to correct. A level is cheap right up to that confirmation and not past it.
+
+## When a note's level is confirmed
+
+Set by `/onboard` on 2026-12-14, with the update to 0.34.0.
+
+**Breaking levels only: `major`, and `minor` on a `0.x` path.** A note is written at the level the command
+recommends and the work carries on, **except** a note proposed at a breaking level, which is confirmed with
+the user first. This is the shipped *Major only* answer **extended**, and a command that routes on that
+answer must take the extension with it: **a proposed `minor` on `@dynjandi/sdk`, `@dynjandi/cli` or
+`@dynjandi/focal-picker` is asked**, exactly as a `major` is.
+
+**Why the extension.** The table above makes a breaking change on a `0.x` path a `minor`, never a `major`,
+and all three of those packages are `0.x`, so a plain *Major only* would never ask about a breaking change
+here. A `patch` (additions and fixes) is not asked. From `1.0` a path's breaking level is `major` and it
+follows plain *Major only*.
+
+**A file without this section reads as *always*.** An install from before the answer existed keeps asking
+until `/onboard` writes it. Where a level is not confirmed, the report and the pull request body name it
+with its one-line reason, so it is reviewed there; `/release` still shows every level before it is final.
 
 ## What a release ships, and on what event
 

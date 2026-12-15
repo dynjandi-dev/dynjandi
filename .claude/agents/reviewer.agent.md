@@ -63,6 +63,10 @@ both are invisible to the gate that ran before you.
 - **A rule the code implements that no test asserts is a finding too.** Where the change honours a
   requirement or a §3 decision and nothing in the suite would fail if it stopped honouring it, the next
   change is free to break it silently. Name the rule, and name the seam where it could be pinned.
+  **A test this change added to pin a rule counts once it was seen failing with the rule broken.** This is
+  a test written after the code it pins, which a test-first slice is not. Whoever wrote it undoes the change
+  and runs it; read the record rather than making the run, and a test with no record of that run is the
+  same finding.
 
 Judge both by step 3 like anything else — blocking only where all three of its conditions hold. Where the
 change is documentation, configuration or wiring that only passes a value through, there is no seam and
