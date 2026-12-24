@@ -1,15 +1,15 @@
 # Executors
 
-How this project dispatches a **coder** and a **reviewer**, and how it creates a **branch or worktree**.
-Hand-written prose, read fresh at dispatch time — the exact parallel to [`verify.md`](verify.md), and for
-the same reason: a skill that hardcodes an invocation bakes one machine's setup into a tool that ships
-everywhere.
+How this project dispatches a **coder**, a **reviewer** and a **plan review**, and how it creates a
+**branch or worktree**. Hand-written prose, read fresh at dispatch time — the exact parallel to
+[`verify.md`](verify.md), and for the same reason: a skill that hardcodes an invocation bakes one machine's
+setup into a tool that ships everywhere.
 
 The coder and the reviewer each have three answers: **in-host** directly, **in-host but isolated** in a
 subagent, or **offloaded** to an external executor, a CLI or a tool. The middle one is described in terms
 of what it does, never by naming a runtime's primitive — a host that has no subagent mechanism reads it
-and falls back to the first. *Branch and worktree* is not one of those three: it is a command or it is
-nothing.
+and falls back to the first. A plan review has no in-host answer: the context that drafted a plan is the
+one reader it cannot use. *Branch and worktree* is a command or it is nothing.
 
 Run `/onboard` to fill this in.
 
@@ -37,6 +37,13 @@ where this tool wrote a reviewer into a host-specific directory, that is what th
 
 Here that is [`.claude/agents/reviewer.agent.md`](../.claude/agents/reviewer.agent.md) under Claude Code —
 read-only tools, `opus` at high effort. A host that does not load that directory falls back as above.
+
+## Plan review
+
+**A fresh subagent, where this runtime provides one — otherwise none, and `/feature-plan` says so.** It
+reads a drafted plan against the code and **adds findings, never plan text**; `/feature-plan` takes or
+rejects each. Another model, offloaded, is the least correlated reader. A file without this section reads
+as *none*.
 
 ## Branch and worktree
 
