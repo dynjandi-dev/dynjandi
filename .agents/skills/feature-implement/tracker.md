@@ -5,7 +5,7 @@ names the tracker. Every step in that file holds; this says what changes.
 
 ## Under the tracker answer
 
-Read [`context/tracking.md`](../../../context/tracking.md) first. Every step above holds — the approval
+Every step above holds — the approval
 checkpoint, both gates, the loopback cap, the refusal to mark `done` on a self-report — and **the ledger is
 the same table it always was.** What changes is that the table lives in the issue body, plus two mechanisms
 that exist because more than one agent can be running.

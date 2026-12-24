@@ -72,7 +72,6 @@ Fork when:
 
 ## Lockfile Discipline
 
-- Always commit the lockfile
 - Use the same package manager across the team (pnpm preferred — strict, fast, disk-efficient)
 - Use `pnpm install --frozen-lockfile` in CI
 

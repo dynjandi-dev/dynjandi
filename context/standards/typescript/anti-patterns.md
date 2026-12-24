@@ -1,22 +1,5 @@
 # TypeScript Anti-Patterns
 
-## `any`
-
-```ts
-// BAD — erases all type safety
-function process(data: any) {
-  return data.value;
-}
-
-// GOOD — use unknown and narrow
-function process(data: unknown) {
-  if (typeof data === "object" && data !== null && "value" in data) {
-    return data.value;
-  }
-  throw new Error("Unexpected data shape");
-}
-```
-
 ## Type Assertions
 
 ```ts
@@ -25,46 +8,6 @@ const user = JSON.parse(raw) as User;
 
 // GOOD — validate before using
 const user = userSchema.parse(JSON.parse(raw));
-```
-
-## Enums
-
-```ts
-// BAD — compiled JS artifact, not tree-shakeable, verbose
-enum Status {
-  Active = "ACTIVE",
-  Inactive = "INACTIVE",
-}
-
-// GOOD — plain union, zero runtime cost
-type Status = "ACTIVE" | "INACTIVE";
-```
-
-## DTO Duplication
-
-```ts
-// BAD — same shape defined twice
-// api/users.ts
-interface ApiUser { id: string; name: string; }
-
-// frontend/types.ts
-interface FrontendUser { id: string; name: string; }
-
-// GOOD — single schema, inferred types
-const userSchema = z.object({ id: z.string(), name: z.string() });
-type User = z.infer<typeof userSchema>;
-```
-
-## Type Gymnastics
-
-```ts
-// BAD — deeply conditional mapped types that take 10 minutes to understand
-type DeepPartialReadonly<T> =
-  T extends object
-    ? { readonly [K in keyof T]?: DeepPartialReadonly<T[K]> }
-    : T;
-
-// If you need this, ask whether the data model is the real problem
 ```
 
 ## `@ts-ignore` Without Explanation

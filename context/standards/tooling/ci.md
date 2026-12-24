@@ -47,25 +47,24 @@ For monorepos with Nx, use `nx affected` to skip unchanged projects:
 - run: pnpm nx affected --target=test --base=origin/main
 ```
 
-## Pull Request Sizing
+## One Concern per Pull Request
+
+A PR carries one concern, so it can be reviewed as one thing and reverted as one thing. Its size is not a
+goal: a PR is as large as its concern needs, and no larger or smaller.
 
 ### DO
 
-- Keep PRs focused on one concern — easier to review, faster to land
+- Keep each PR to one concern
 - Split a refactor and a feature change into separate PRs
+- Fix a cause in the PR that found it, when the fix is part of the same concern
+- Migrate every caller and delete the old API in the PR that replaces it
 - Open a draft PR early to make work visible
 
 ### DO NOT
 
-- Bundle unrelated changes into one PR
 - Mix renames and behavior changes in the same commit
-- Wait until everything is "done" to open a PR
-
-### When Large PRs Are Acceptable
-
-- Mechanical changes (codemod, formatter run) — easy to review despite size
-- Migrations that cannot be split safely
-- Initial scaffolds
+- Work around a cause to keep a PR small — where the proper fix is a concern of its own, say so and get
+  the owner's sign-off before a workaround lands
 
 ## PR Titles and Descriptions
 
@@ -121,7 +120,7 @@ When dependencies change, CI should:
 
 ```
 Reviewability > Speed > Volume
-Small PRs > Large PRs (unless mechanical)
+One concern per PR > Several concerns per PR
 ```
 
 ## See Also

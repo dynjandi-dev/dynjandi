@@ -26,9 +26,6 @@ below is written for the working-tree answer**; where that file names the tracke
 3. Any row reading `blocked` — and what its Note says stopped it.
 4. Git state — `git status --short` and the last few commits.
 
-**Nothing is cached and nothing is parsed by a script.** Read the ledger every time. That is the property
-that makes hand-editing a row change this command's answer immediately, with no regeneration step.
-
 ## 2. In worktree mode, sweep the worktrees
 
 Read [`context/git.md`](../../../context/git.md). **If *Where work lands* is not the worktree answer, skip
@@ -109,7 +106,7 @@ re-print the whole ledger.
 In priority order — take the **first** that applies and name only it:
 
 1. A phase reading `blocked` → clear it. Quote the row's Note, which is what stopped it.
-2. A phase **`in progress`** → resume it, quoting its Note. Do not restart it.
+2. A phase **`in progress`** → resume it, quoting its Note.
 3. A phase **`blocked`** with every other phase `done` → report the blocker; the next action is the user's.
 4. A phase `done` with a next **unblocked** phase → `/feature-implement`, naming the phase it will pick.
 5. **Every** phase in the active plan `done` → `/feature-close`.
@@ -128,8 +125,6 @@ the most urgent one, and the other two keep.
 **Run from inside a worktree**, the answer is about that tree. Other trees are somebody else's turn, and
 the report says so in one line rather than ranking them.
 
-"Exactly one" is the point. A list of three things to consider is what this command exists to replace.
-
 ## Rules
 
 - **Read-only. No exceptions.** Not the ledger, not the roadmap, not a finding, not a "quick fix while I'm
@@ -138,5 +133,3 @@ the report says so in one line rather than ranking them.
   points at. Naming a tree to go to is this command's job; going there is not.
 - **Never invoke another agent**, and under the tracker answer never assign, un-assign, label, close
   anything, or edit an issue body. Reading is the whole of this command.
-- **Never mark anything.** Reporting that a phase looks finished is not marking it `done`; only
-  `/feature-implement` does that, on gate evidence.

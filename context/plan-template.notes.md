@@ -16,9 +16,10 @@ should not need convincing again later.
 **§2 Constraints** — what the solution may not do. Runtime limits, compatibility promises, things already
 decided elsewhere that this must respect. Link to [`stack.md`](stack.md) rather than restating it.
 
-**§3 Decisions** — numbered `D1`, `D2`, … so later sections and source comments can cite them by number.
+**§3 Decisions** — numbered `D1`, `D2`, … so later sections, phases and commits can cite them by number.
 Each one: the decision, the alternative rejected, and why. This is the section that stops a question being
-re-litigated in three months.
+re-litigated in three months. A decision that would contradict a `settled` entry of `context/vision.md` is
+not made here, and neither is a fork inside an `exploring` one: each is a §9 item, the first needing a person.
 
 **§4 Design** — how it works. Sub-sections as the shape of the work demands. Cite file paths for anything
 that already exists.
@@ -30,19 +31,23 @@ acceptable response; silence is not.
 `Depends on` value (`—` for none): the phase-selection rule *is* "lowest-numbered phase that is not `done`
 and whose `Depends on` are all `done`", so a missing column silently degrades it.
 
-**The Note is one line, and it is the one column with no visible bound.** Everything else in the row is a
-number, a word from a fixed set or a short list; the Note is prose in a table cell that nothing wraps, so
-it grows until a reader cannot find the Status beside it. Keep it to what a later session needs in order
-to understand or resume that Status — what is underway, what remains, what is blocking, the sha where the
-phase is `done`. The measurements, the test counts, the gate output and the account of how the phase went
-belong in the commit message that carries the row or in the run's report, both of which are read by
-someone who went looking for them.
-
 **§6.2 The phases** — one sub-section per ledger row. **The `Files:` line is required, not advisory.** It
 is what turns `/feature-status`'s reconciliation from a judgement call into a check: without it, "does the
 repo match the ledger" has no answer. A phase is a **commit-sized unit of work with a checkable outcome**,
 not a category of activity — "grammar plus container support for the new token" is a phase; "testing" is
 not.
+
+**Phase 1 is a vertical slice.** It crosses every layer the feature touches — whatever a request passes
+through in this project, storage to interface — thinly, and can be exercised end to end once it lands. Each
+later phase widens that path rather than building a layer for a later phase to connect. A plan split by
+layer, schema then API then interface, gives no end-to-end answer until its last phase, and models draft
+that shape even when told not to, so `/feature-plan` checks the draft rather than trusting the instruction.
+**A phase that breaks the slice says why in its `Scope:`**, in a clause beginning *One layer:*: one that
+must come first and cannot cross every layer — a migration that must ship before anything reads it, a
+refactor the slice stands on — or a later one that leaves the feature not exercisable end to end. Where
+phase 1 is forced, the slice is the first phase without a *One layer:* clause, and the rule is measured
+from there. A later phase that widens within one layer owes none. A project with one layer has nothing to
+slice, and the plan says that once.
 
 **The `Standards:` line is the phase's share of the conditional table**, and the plan is the one place that
 table is traversed. The planner read [`standards/README.md`](standards/README.md) with the research in
@@ -99,11 +104,5 @@ a phase settles is answered in place, by that phase. Nothing here is archived un
 - **`/feature-plan` produces a reviewable skeleton plus open questions**, not a finished plan of record.
   §1, §3, §6.1 and §7 are the sections research can usefully draft — §7 in particular is a search, not a
   judgement call. §4 and §5 usually arrive as open questions.
-- **Cite by §-number, not by line number.** Source comments cite plan sections; line numbers rot on the
-  first edit, and a §-number survives the move into `archive/`.
-- **Never mark a phase `done` in a plan that has not been executed.** Every phase in a new plan is
-  `not started`.
-- **A plan has a size budget**, in *How much a plan may hold* in [`tracking.md`](tracking.md). It is
-  measured before the plan is written, with room held back for the ledger rows still to come. A plan over
-  the line is split along phase boundaries, never trimmed to fit: trimming discards the research the plan
-  exists to hold, and a trimmed plan reads exactly like one that was small enough.
+- **Cite by §-number, not by line number.** Line numbers rot on the first edit, and a §-number survives
+  the move into `archive/`. Code cites no plan: [`roles/coder.md`](roles/coder.md).

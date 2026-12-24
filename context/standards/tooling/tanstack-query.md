@@ -59,7 +59,7 @@ loader: ({ context }) => context.queryClient.ensureQueryData(invoiceQueryOptions
 queryClient.prefetchQuery(invoiceQueryOptions(id));
 ```
 
-This is the canonical pattern. Avoid defining query keys and functions inline at the call site.
+This is the canonical pattern.
 
 ## Queries
 

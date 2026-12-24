@@ -4,7 +4,7 @@
  * Demonstrates:
  * - Feature-colocated hook and types
  * - TanStack Query for server state
- * - URL state for filters
+ * - URL state for filters, so a filtered view is shareable and bookmarkable
  * - Accessible table markup
  * - Explicit props, no spreading unknown props
  * - No useEffect for data fetching or derived state
@@ -16,13 +16,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearch } from "@tanstack/react-router";
 import { type Invoice, invoiceSchema } from "./invoice.schema";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 interface InvoiceTableProps {
   onRowClick: (id: string) => void;
 }
-
-// ─── Data fetching ─────────────────────────────────────────────────────────────
 
 async function fetchInvoices(status: string): Promise<Invoice[]> {
   const response = await fetch(`/api/invoices?status=${status}`);
@@ -31,10 +27,7 @@ async function fetchInvoices(status: string): Promise<Invoice[]> {
   return invoiceSchema.array().parse(data);
 }
 
-// ─── Feature hook ─────────────────────────────────────────────────────────────
-
 function useInvoiceTable() {
-  // URL state — shareable, bookmarkable
   const { status = "all" } = useSearch({ from: "/invoices" });
 
   const { data: invoices = [], isLoading, error } = useQuery({
@@ -43,13 +36,10 @@ function useInvoiceTable() {
     staleTime: 30_000,
   });
 
-  // Derived state — computed during render, no useEffect
   const totalAmount = invoices.reduce((sum, inv) => sum + inv.amount, 0);
 
   return { invoices, isLoading, error, totalAmount, status };
 }
-
-// ─── Component ────────────────────────────────────────────────────────────────
 
 export function InvoiceTable({ onRowClick }: InvoiceTableProps) {
   const { invoices, isLoading, error, totalAmount } = useInvoiceTable();
@@ -105,8 +95,6 @@ export function InvoiceTable({ onRowClick }: InvoiceTableProps) {
     </section>
   );
 }
-
-// ─── Sub-component ─────────────────────────────────────────────────────────────
 
 interface InvoiceRowProps {
   invoice: Invoice;

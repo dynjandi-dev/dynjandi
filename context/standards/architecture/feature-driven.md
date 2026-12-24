@@ -52,7 +52,6 @@ Never move something to `shared/` preemptively.
 ## DO NOT
 
 - Organize by type at the root level (`components/`, `hooks/`, `types/`) for a large app
-- Import from another feature's internals directly
 - Create a `utils/` catch-all that accumulates unrelated helpers over time
 
 ## Feature Communication

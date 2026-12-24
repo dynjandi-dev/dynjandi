@@ -36,12 +36,6 @@ Written <YYYY-MM-DD>. <One line on what this is.> The `<name>` entry in
 | 1 | <name> | not started | — | |
 | 2 | <name> | not started | 1 | |
 
-Status is one of `not started`, `in progress`, `blocked`, `done`. A row goes to `in progress` when work on
-the phase starts, before any code, so an interrupted run leaves a ledger that says what was underway. `done`
-only when the scope landed and both gates passed, and whoever finishes a phase updates the row as part of
-the same change as the work — who commits that change is [`../git.md`](../git.md)'s answer, not this
-table's.
-
 **The Note is one line: what a later session needs in order to understand or resume the Status beside it.**
 What is underway while a row is `in progress`, what remains where some of the phase landed, what is
 blocking a `blocked` row, the commit sha where one is `done`. Nothing else — measurements, test counts,

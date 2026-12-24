@@ -219,10 +219,7 @@ See [`../architecture/refactoring.md`](../architecture/refactoring.md) — extra
 ## DO NOT
 
 - Put business logic in routes or controllers
-- Make the domain layer depend on a framework
 - Reach for CQRS, event sourcing, or microservices because they "sound advanced"
-- Build deep inheritance chains (`BaseController → ApiController → VersionedController → UserController`)
-- Use traits to share business behavior — use composition
 
 ## PRIORITY
 

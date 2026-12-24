@@ -341,12 +341,10 @@ onSuccess: () => {
 
 ## DO NOT
 
-- Define routes with stringly-typed paths — use `createRoute` or file-based routing for type inference
 - Fetch data inside the component on mount — use the loader
 - Use `useEffect` to read URL params — use `useSearch` / `useParams`
 - Put search-param logic in component state and sync it to the URL — use the router's `validateSearch`
 - Skip `validateSearch` "just for now" — invalid params will leak into your queries and cause cache pollution
-- Build custom auth-redirect logic inside components — use `beforeLoad`
 
 ## PRIORITY
 

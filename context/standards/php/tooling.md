@@ -224,7 +224,6 @@ See [`../tooling/ci.md`](../tooling/ci.md) for cross-language CI principles.
 ## DO NOT
 
 - Skip PHPStan to "save time" — bugs cost more than analysis
-- Run both Pint and PHP-CS-Fixer in the same project
 - Edit `vendor/` files
 - Commit `vendor/` to git
 - Use globally-installed PHP/Composer in production — pin versions in Docker or Dockerfile

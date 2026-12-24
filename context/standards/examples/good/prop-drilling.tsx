@@ -34,8 +34,6 @@ function useCurrentUser(): User {
   return context.user;
 }
 
-// ─── Components — no `user` prop forwarded through the tree ───────────────────
-
 interface PageProps {
   user: User;
 }

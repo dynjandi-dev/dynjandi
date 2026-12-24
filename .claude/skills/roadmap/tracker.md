@@ -5,9 +5,7 @@ names the tracker. Every step in that file holds; this says what changes.
 
 ## Under the tracker answer
 
-Read [`context/tracking.md`](../../../context/tracking.md) first — it names the repository and the labels,
-and its table is the only place the tracker's own vocabulary appears. The tier model does not change; the
-backlog is a set of issues rather than a file.
+The tier model does not change; the backlog is a set of issues rather than a file.
 
 **Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
 and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
@@ -138,8 +136,8 @@ Two cases, and no third:
 - **The idea's own wording names a prerequisite** — *after the export API*, *once auth lands*, *needs the
   new schema*. Match it against the backlog you have already read for the duplicate check. If it names an
   open issue there, record the dependency.
-- **One invocation became several entries.** The *several ideas* rule at the bottom of this file splits
-  them; if they have an order, record it between them as you open them. This is where an order is most
+- **One invocation became several entries.** The *several ideas* rule at the bottom of [`SKILL.md`](SKILL.md)
+  splits them; if they have an order, record it between them as you open them. This is where an order is most
   obvious to the person describing it and most reliably lost — they said it once, in a sentence that became
   three issues.
 

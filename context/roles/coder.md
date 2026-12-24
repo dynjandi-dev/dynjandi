@@ -35,8 +35,6 @@ Two gates, in order:
 Before you declare a task done, walk through both: *will verification pass?* — fix anything you can already
 see will fail. *What will the reviewer flag?* — fix the obvious ones.
 
-**Neither gate asks where an expected value came from**, which is the next section.
-
 ## Decide the expected value before the code runs
 
 Per *An expected value has a source, and it is never the code under test* in
@@ -57,15 +55,16 @@ For each slice, in order:
    task — all three agree with the code by construction.
 3. **Write the assertion and run it.** Confirm it fails, and that it fails for the reason you expect. An
    assertion that was already passing is asserting something else.
-4. **Make the smallest change that turns it green.** If green appears to need a different expected value,
-   stop and go back to step 1: change the expectation only where the derivation itself was wrong, and say
-   so in your notes for the reviewer. Picking whichever value passes is the failure this whole section
-   exists to prevent.
+4. **Write what this slice needs to turn green**, and leave the rest to the slices after it. If green
+   appears to need a different expected value, stop and go back to step 1: change the expectation only
+   where the derivation itself was wrong, and say so in your notes for the reviewer. Picking whichever
+   value passes is the failure this whole section exists to prevent.
 5. Move to the next slice, and let what this one taught you reshape it.
 
-**Write down what decided each value**, in the test's own name, in a comment beside the constant, or in
-your notes for the reviewer. The reviewer treats an expected value with no traceable source as a finding
-even when the suite is green, so a value you could not source is something to raise rather than to assert.
+**Write down what decided each value**, in the test's own name or in your notes for the reviewer — or,
+where it is a published page, in a comment that links it. The reviewer treats an expected value with no
+traceable source as a finding even when the suite is green, so a value you could not source is something
+to raise rather than to assert.
 **A rule you implement that no test asserts is the same kind of finding** — if nothing would fail when the
 rule stopped holding, name it and say where it could be pinned. **A test you add to pin such a rule counts
 once it has failed with the rule broken:** undo the change that implements it, run the test, and restore it,
@@ -84,11 +83,13 @@ names, and it is not restated here.
 When you are re-invoked with validator feedback:
 
 - **Address only the failing items.** No exceptions.
-- **Do not refactor passing code**, even if you would structure it differently now.
-- **Do not expand scope.** No features, comments or improvements the validator did not ask for.
+- **Change passing code only where a failing item's cause is**, and say so in your summary — never because
+  you would structure it differently now.
+- **Do not expand scope.** No features, comments or improvements the validator did not ask for. A cause
+  outside this task's scope is a stop, under *Diagnose before fixing*.
 - Reply with a focused summary that maps each fix to the specific feedback item it resolves.
 
-This is what makes the loop converge instead of spin.
+This is what makes the loop converge instead of spin, without leaving the cause in place.
 
 ## Output contract
 
@@ -100,6 +101,8 @@ Every task output includes:
 - **Notes for testing** — fixtures, edge cases and setup details that are not obvious from the diff.
 - **Notes for the reviewer** — deviations from the plan with justification, and any decision worth
   flagging.
+- **Stopped**, where you stopped under *Diagnose before fixing* — the cause, the proper fix, and why it
+  is outside this task.
 
 This structure is what lets the gates do their jobs without guessing what you intended.
 
@@ -113,8 +116,8 @@ This structure is what lets the gates do their jobs without guessing what you in
    patterns, metaprogramming and unnecessary indirection. Minimise coupling.
 3. **Functions and modules** — keep control flow linear. Small-to-medium functions, shallow nesting, state
    passed explicitly rather than reached for.
-4. **Naming and comments** — descriptive but simple names. Comment to record invariants, assumptions and
-   external requirements; not to narrate the code.
+4. **Naming** — descriptive but simple names. What a reader needs is carried by a name, a type, an
+   assertion or a test, and a comment is the next section's.
 5. **Errors and logging** — make errors explicit and informative. Log at boundaries, with structure.
 6. **Regenerability** — write so that any single file can be rewritten from scratch without breaking the
    system. Prefer declarative configuration.
@@ -122,7 +125,31 @@ This structure is what lets the gates do their jobs without guessing what you in
 8. **Modifications** — when extending or refactoring, follow the patterns already in the file.
 9. **Quality** — favour deterministic, testable behaviour. Keep tests focused on observable behaviour.
 
+## A comment carries a URL, or it does not exist
+
+**A comment you add contains an `http(s)://` URL** — the upstream bug, the specification, the vendor's
+note: something outside this project's control that the code has to answer to. **Every other comment is
+deleted**, and what it held goes into a name, a type, an assertion or a test. A shortcut explained in a
+comment reads to the next agent as settled; one with no comment reads as what it is, and gets fixed.
+
+**Directives a tool reads are not comments here**: a linter's or a type checker's suppression, a shebang,
+a license header, a documentation comment (`/** … */`, `///`), and the like. Their reason goes on the
+directive itself.
+
+Gate 2 checks this over the diff, with [`../comment-check.sh`](../comment-check.sh): a comment it reports
+is a blocking item. It reads only what the change added, so the comments already in the code are not yours
+to answer for.
+
 ## Diagnose before fixing
 
 When something fails, identify the root cause and say what it is before applying a fix. A fix applied to a
 symptom you have not explained is a guess, and it will be reviewed as one.
+
+**A fix that leaves the cause in place is not a fix**, however small it keeps the change. Where the proper
+fix is outside this task's scope, **stop and report it**, with the proper fix named; do not work around
+it. A workaround lands only with the owner's sign-off, recorded where the change is described: the plan's
+§3, the commit message or the pull request's description.
+
+**When you replace an API, migrate every caller and delete the old one in the same change.** No
+compatibility layer is kept for code inside this repository. Nothing in this workflow limits a change's
+size: it holds a change to one concern, and that is all.

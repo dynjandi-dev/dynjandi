@@ -141,8 +141,6 @@ await db.$transaction(async (tx) => {
 
 - Expose the Prisma client directly to API route handlers — wrap in a service layer
 - Use raw `$queryRaw` without parameterized inputs (SQL injection risk)
-- Store monetary values as `Float`
-- Duplicate Prisma types as hand-written DTOs
 
 ## See Also
 

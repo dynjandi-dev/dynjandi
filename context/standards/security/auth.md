@@ -100,7 +100,6 @@ if (!success) return new Response("Too many attempts", { status: 429 });
 
 ## DO NOT
 
-- Use the user's ID from request body for authorization decisions — always use the server session
 - Return different HTTP status codes for "user not found" vs. "wrong password" (user enumeration)
 - Log passwords or tokens
 - Implement custom crypto or JWT libraries

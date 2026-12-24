@@ -5,9 +5,6 @@ names the tracker. Every step in that file holds; this says what changes.
 
 ## Under the tracker answer
 
-Read [`context/tracking.md`](../../../context/tracking.md) first. The steps above hold — pick, check,
-research, write, report — and only where the plan lands changes.
-
 **Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
 and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
 that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
@@ -47,9 +44,7 @@ finished draft and a lost one. That is also why `/tracking-migrate` refuses an o
 carrying it: the split happens in the tree first.
 
 **`split.md`'s chunks are issues here.** Each new one carries the backlog label, `pending`, the one or two
-lines of why, a `Size:` and a `Priority:`. **The issue being planned keeps its id** — the thread, the
-reporter and everyone subscribed are the same reason adoption does not open a second issue about one
-thing.
+lines of why, a `Size:` and a `Priority:`.
 
 **The order between chunks is a relationship, not a sentence.** One write per edge, visible from both
 ends, as [`context/tracking.md`](../../../context/tracking.md) says. Writing it into a body instead would
@@ -58,9 +53,6 @@ leave the backlog's next reader to notice it by eye.
 **Cross-link anything the relationship does not carry**, so the split is visible from any one of them. Two
 chunks that share a subject without either waiting on the other get a mention in each body and **no
 relationship** — recording one there would hide runnable work behind nothing.
-
-**The planned label goes on the chunk that was planned and on nothing else.** The others are Tier-1
-entries with no plan.
 
 ### What it waits on — read before the ranking, set after the research
 
@@ -84,8 +76,9 @@ than ranking it first:
 - **A named entry is planned even when it is blocked.** Planning is not activation, and planning ahead is
   what the split between them is for — say it is blocked and by what, and write the plan.
 
-**Set it after the research.** Step 4 goes looking for what this feature is built on, so its brief gains one
-question: **which open issues have to land before this one?** That is the moment the dependency is known
+**Set it after the research.** Step 4 goes looking for what this feature is built on, so the draft's brief
+gains one question, never the research's, since it names the feature: **which open issues have to land
+before this one?** That is the moment the dependency is known
 with evidence behind it rather than guessed from a sentence, which is why this command corrects what
 `/roadmap` recorded rather than the other way round.
 

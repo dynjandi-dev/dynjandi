@@ -4,11 +4,6 @@ Read this where step 3 formed a round of **more than one phase**, and where step
 names a tree a previous round left. Every step in [`SKILL.md`](SKILL.md) holds; this says what a round
 adds. A round of one phase with nothing left behind is an ordinary run and reads none of this.
 
-**There is no flag.** How wide a round is is this command's own decision, made fresh each round from the
-ledger, the phases' **Files:** lines and the cap in
-[`context/executors.md`](../../../context/executors.md). `--all` is unchanged: it decides whether there is
-a *next* round, never how wide one is.
-
 ## What forms a round
 
 Start from the phase step 3 picked — the lowest-numbered phase that is not `done` and whose `Depends on`
@@ -120,8 +115,7 @@ every way a coder is dispatched, and committing is a property of this dispatch r
 
 **Both gates run in the feature's own tree, one phase at a time, in phase order** — never in a scratch
 tree. Phase *k* is gated on a tree holding this round's phases up to *k*, and the tree holding up to *k*−1
-has just passed, so a failure at *k* is *k*'s, exactly as in a sequential run. The loopback cap is
-unchanged: two loops per gate, per phase. Nothing runs the verification stack in two trees at once.
+has just passed, so a failure at *k* is *k*'s, exactly as in a sequential run. Nothing runs the verification stack in two trees at once.
 
 **Only this command writes the ledger, and only in the feature's own tree.** Coders never touch the plan,
 even where a phase's **Files:** line names it.
@@ -144,7 +138,8 @@ Per phase, in phase order:
 
 1. **Check the coder finished.** `git -C <tree> status --porcelain` is empty, or **nothing from that phase
    lands** — it is a coder that stopped short, so its row stays `in progress` naming what remains, per step
-   11, and its tree is kept. Uncommitted work in a scratch tree is not a candidate to land.
+   11, and its tree is kept. Uncommitted work in a scratch tree is not a candidate to land. **A coder that
+   reported Stopped lands nothing either**: its row closes `blocked` per step 7, and 7 below ends the landing.
 2. **Check the real diff.** `git diff --name-only <base>..<tip>` — the base recorded when the tree was
    made, the tip its HEAD — read from the feature's own tree with no checkout, against the paths this round
    has already landed. A shared path is the next section.
@@ -176,18 +171,8 @@ alone — cannot be seen from there, let alone fixed there.
 ## When two phases touched the same path
 
 The round was formed on a prediction; the diffs are the fact. Where a later phase's diff shares a path with
-one this round has already landed:
-
-- **The earlier phase stands.** It is already a commit.
-- **The later phase's work is thrown away.** Nothing is cherry-picked from it, and the two versions are
-  never merged — nothing here has the standing to decide which of two coders' versions of a file wins.
-  Name the discarded tip in the report; its range is readable until git collects it.
-- **Its Note stops naming its tree.** A Note that names one means *land that tree* — step 4 — and this is
-  the one tree whose work must not be landed. It is kept, and it is named in the report instead.
-- **Run that phase again, one at a time, on the combined tree**, from step 7, with its row still
-  `in progress` and its Note saying so. It can happen at most once per phase per round: the re-run is
-  alone, so there is nothing left for it to overlap with.
-- **Say it in the report** — the path, the phase that kept it, and the phase that ran again.
+one this round has already landed, read [`overlap.md`](overlap.md) beside this file before anything of that
+phase is landed.
 
 **The check is before the cherry-pick, not after.** A range that conflicts stops part-applied with the
 sequencer open, and getting out of it means choosing between two coders' versions of a file — the one

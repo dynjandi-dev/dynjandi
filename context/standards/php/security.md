@@ -165,12 +165,10 @@ For environment variable validation at startup, see [`../security/secrets.md`](.
 
 ## DO NOT
 
-- Build SQL strings manually
 - Trust `$_GET` / `$_POST` / `$_REQUEST` / `$_FILES` without validation
 - Use `eval()` or `unserialize()` on user input
 - Store sensitive data in `$_SESSION` without encryption if the session driver writes to disk
 - Log passwords, tokens, or credit card data
-- Use `Content-Type` header alone to determine file type
 - Roll your own crypto or auth — use a battle-tested library
 
 ## PRIORITY

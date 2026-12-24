@@ -30,8 +30,7 @@ exception to.
 running what bumps, tags, publishes or deploys, with one exception — *when the user asks for it in that
 turn* — and **a typed command is what that asking looks like**, the same way `/orchestrate --pr` and
 `/feature-close --release` are. So it is never inferred: not from "and ship it" earlier in the session, not
-from a plan, not from the notes looking ready, and not from a release being plainly overdue. **A sentence
-is not a command.**
+from a plan, not from the notes looking ready, and not from a release being plainly overdue.
 
 **The name is the act, not the version.** The version is not knowable until the script that consumes the
 notes has run, and that script **cannot be run twice** — so a branch named for the version cannot exist
@@ -68,13 +67,11 @@ cost nothing and are the common case.
 not include it — and that is the property the whole command rests on: **the notes on this ref are exactly
 the changes on this ref.** Say which features are in flight and that they are not in this release.
 
-A refusal here is the workflow working, not a problem to route around.
-
 ## 2. Gate 1, before anything is consumed
 
 Read [`context/verify.md`](../../../context/verify.md) and run every section above *Not run by Gate 1*, in
 order — Lint → Typecheck → Build → Test first, then anything that file adds after them. The gate contract
-is in [`context/workflow.md`](../../../context/workflow.md); a missing section is skipped, never faked, and
+is in [`context/gates.md`](../../../context/gates.md); a missing section is skipped, never faked, and
 exit 0 is the verdict regardless of what any summary text claims.
 
 **It runs here, before the branch exists and before the script runs, and that ordering is the whole
@@ -192,8 +189,7 @@ repository does not have, say so and leave the pull request as it is.
 
 **The push is a plain push of this branch.** If it will not fast-forward, or there is no remote, **stop and
 say so** — and say it precisely, because the state is unusual: the branch exists, the notes are consumed,
-and the commit is sitting there for the user to push. Force-pushing and pushing to the default branch are
-asked for by name each time, under every answer, and this command has not been given either.
+and the commit is sitting there for the user to push.
 
 ### Nothing merges it
 
@@ -243,14 +239,10 @@ request does.
 
 ## Rules
 
-- **The Bump wire runs exactly once, and never twice.** It consumes the notes as it goes.
 - **Never cut a release on the default branch.** Pushing to it is asked for by name each time, under every
   answer, and this command was not given that.
-- **Never improvise the branch.** [`context/executors.md`](../../../context/executors.md) names the
-  invocation or there is no branch.
 - **Never write a release note here.** This command consumes notes; it has no change of its own to
   announce, and a release commit carrying a note is a release describing itself.
 - **Never hand-edit a version or a published changelog.**
 - **No ledger row is touched, and no roadmap entry is created, activated or retired.** A release is not a
   feature.
-- **Nothing merges, nothing waits for CI, and nothing is removed.**

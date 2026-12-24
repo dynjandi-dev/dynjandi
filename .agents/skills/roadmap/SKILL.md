@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: "Print the Tier-1 feature backlog, or append one new pending entry to it — in context/roadmap.md, or in the issue tracker where context/tracking.md says so. Run this when the user types /roadmap, when they ask in their own words for something to go on the backlog, or when a gate's finding is work context/workflow.md routes here. Do NOT match on general planning talk, 'what should we build next', an idea of your own, or any request to design, plan, or implement a feature."
+description: "Print the Tier-1 feature backlog, or append one new pending entry to it — in context/roadmap.md, or in the issue tracker where context/tracking.md says so. Run this when the user types /roadmap, when they ask in their own words for something to go on the backlog, or when a gate's finding is work context/gates.md routes here. Do NOT match on general planning talk, 'what should we build next', an idea of your own, or any request to design, plan, or implement a feature."
 ---
 
 # /roadmap
@@ -29,7 +29,7 @@ file names the tracker, read [`tracker.md`](tracker.md) beside this file before 
 
 **This is the one command you may run yourself**, in two cases and no third: the user asked, in their own
 words, for something to go on the backlog; or a gate's non-blocking observation is work you would want a
-`history.md` row for, which [`context/workflow.md`](../../../context/workflow.md) routes here. An idea of
+`history.md` row for, which `context/gates.md` routes here. An idea of
 your own is neither.
 
 Everything below holds unchanged, the duplicate check first. **Say that you ran it and why**, beside the
@@ -67,6 +67,9 @@ entry you show. Under the tracker answer, [`tracker.md`](tracker.md) asks before
 2. **Check for an entry that already covers the idea.** If one exists, say so, show it, and stop — do not
    add a near-duplicate. Also check `context/history.md`: an idea previously `dropped` has a recorded
    reason, and re-proposing it needs that reason addressed, not ignored.
+   **Then check it against the `settled` entries of `context/vision.md`**, where that file exists. On a
+   conflict, neither append nor refuse silently: quote both, the entry and the idea, and ask whether to
+   add it anyway. Where the run cannot ask, append nothing and report the conflict.
 3. Derive a **kebab-case name**. It becomes the entry's identity and is what `/feature-plan`,
    `/feature-implement` and `/feature-close` are given later, so make it specific and stable.
 4. Append to the end of the **Features** list, matching the file's format. It is always `pending` — the
@@ -95,10 +98,6 @@ entry's **Doc** field at it:
 - **Doc:** [`drafts/<NAME>.md`](drafts/<NAME>.md) — <what it is, a few words>
 ```
 
-`drafts/` is the right directory and `plans/` is not. A draft is notes: no ledger, no template sections,
-nothing executable. `/feature-plan` moves it into `plans/` when it writes the plan, which is also why you
-never write directly into `plans/` from here.
-
 What to write in it:
 
 - **The specifics that are expensive to re-derive** — exact package names, version or compatibility
@@ -111,14 +110,11 @@ What to write in it:
   [`context/workflow.md`](../../../context/workflow.md): a DSN, token or key gets described and pointed at
   the secret store, never copied into a tracked file.
 
-Keep the entry itself one or two lines regardless.
-
 ## Rules
 
 - **One or two lines of why. No more.** If you find yourself writing a third paragraph, that is a signal the
   idea is ready for `/feature-plan`, not that the entry should be longer.
 - **Never guess at a design.** The entry records that a thing is wanted, not how it would work.
-- **Never mark anything `active`.** Only `/feature-plan --activate` and `/feature-implement` do that.
 - **Never remove an entry**, and under the tracker answer never close an issue. Entries leave only via
   `/feature-close`, which records why. Losing that reason is the whole point of `history.md` — and of the
   close reason that replaces it.

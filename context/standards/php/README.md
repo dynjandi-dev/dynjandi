@@ -51,7 +51,7 @@ These concepts apply across languages — use the main repo's docs:
 | Topic | Doc |
 |---|---|
 | Logging, error monitoring, observability | [`../tooling/observability.md`](../tooling/observability.md) |
-| CI gating, PR sizing, squash merges | [`../tooling/ci.md`](../tooling/ci.md) |
+| CI gating, one concern per PR, squash merges | [`../tooling/ci.md`](../tooling/ci.md) |
 | API design (REST, errors, pagination) | [`../architecture/api-design.md`](../architecture/api-design.md) |
 | Refactoring discipline | [`../architecture/refactoring.md`](../architecture/refactoring.md) |
 | Date/time handling | [`../tooling/dates.md`](../tooling/dates.md) — use the PHP equivalent (`DateTimeImmutable`, Carbon, or Brick\DateTime) |

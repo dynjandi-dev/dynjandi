@@ -65,33 +65,6 @@ try {
 
 ## Async Rules
 
-### Prefer async/await Over .then() Chains
-
-For sequential async flow, `async/await` is far more readable than chained `.then().catch()`. Reserve `.then()` / `.catch()` for fire-and-forget side effects.
-
-```ts
-// GOOD — linear, easy to follow, errors propagate naturally
-async function loadDashboard(userId: string) {
-  const user = await fetchUser(userId);
-  const profile = await fetchProfile(user.profileId);
-  const invoices = await fetchInvoices(user.id);
-  return { user, profile, invoices };
-}
-
-// BAD — nested .then chains, harder to read and reason about
-function loadDashboard(userId: string) {
-  return fetchUser(userId)
-    .then((user) =>
-      fetchProfile(user.profileId).then((profile) =>
-        fetchInvoices(user.id).then((invoices) => ({ user, profile, invoices })),
-      ),
-    )
-    .catch((error) => {
-      // which step failed? unclear
-    });
-}
-```
-
 ### Always Await or Return
 
 ```ts
@@ -120,43 +93,25 @@ sendAnalyticsEvent(payload).catch((error) => {
 void sendAnalyticsEvent(payload);
 ```
 
-### Parallel Operations
-
-Run independent async operations in parallel with `Promise.all`:
-
-```ts
-// GOOD — parallel, faster
-const [user, settings, invoices] = await Promise.all([
-  fetchUser(userId),
-  fetchSettings(userId),
-  fetchInvoices(userId),
-]);
-
-// BAD — sequential when there's no dependency between calls
-const user = await fetchUser(userId);
-const settings = await fetchSettings(userId);
-const invoices = await fetchInvoices(userId);
-```
-
-Use `Promise.allSettled` when some failures are acceptable and you want all results regardless.
-
 ## Custom Error Classes
 
 ```ts
 class AppError extends Error {
-  constructor(
-    message: string,
-    readonly statusCode: number,
-    options?: ErrorOptions,
-  ) {
+  readonly statusCode: number;
+
+  constructor(message: string, statusCode: number, options?: ErrorOptions) {
     super(message, options);
     this.name = this.constructor.name;
+    this.statusCode = statusCode;
   }
 }
 
 class ValidationError extends AppError {
-  constructor(message: string, readonly fields: Record<string, string[]>) {
+  readonly fields: Record<string, string[]>;
+
+  constructor(message: string, fields: Record<string, string[]>) {
     super(message, 422);
+    this.fields = fields;
   }
 }
 
@@ -196,7 +151,12 @@ type Result<T, E = Error> =
 async function parseUser(raw: unknown): Promise<Result<User>> {
   const result = userSchema.safeParse(raw);
   if (!result.success) {
-    return { ok: false, error: new ValidationError(result.error.message) };
+    // formErrors holds what belongs to no field, such as raw not being an object at all
+    const { formErrors, fieldErrors } = z.flattenError(result.error);
+    return {
+      ok: false,
+      error: new ValidationError(formErrors.join("; ") || "Invalid user", fieldErrors),
+    };
   }
   return { ok: true, value: result.data };
 }

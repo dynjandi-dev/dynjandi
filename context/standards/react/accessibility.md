@@ -1,9 +1,5 @@
 # Accessibility
 
-## Core Rule
-
-Accessibility is not optional. It is part of the definition of done.
-
 ## Requirements
 
 - Semantic HTML first — use the right element for the job
@@ -53,8 +49,6 @@ Use the correct element:
   <input type="email" />
 </label>
 ```
-
-Never use `placeholder` as a substitute for a label.
 
 ## Keyboard Navigation
 

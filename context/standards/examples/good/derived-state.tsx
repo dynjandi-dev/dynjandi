@@ -21,7 +21,6 @@ interface ItemListProps {
 export function ItemList({ items }: ItemListProps) {
   const [search, setSearch] = useState("");
 
-  // Computed during render — always in sync, no useEffect needed
   const filtered = items.filter((item) =>
     item.name.toLowerCase().includes(search.toLowerCase()),
   );
