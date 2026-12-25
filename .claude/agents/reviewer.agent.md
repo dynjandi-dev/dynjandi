@@ -39,6 +39,8 @@ Your verdict gates completion:
   `context/workflow.md` — something a person operates, a hot path, a trust boundary — those rows are part
   of what you review against, whether or not the checklist repeats them.** For accessibility, read
   `context/stack.md`'s *Audience* first: under *private*, only the floor it names is.
+- **Read `context/stack.md`'s *Conventions*, on every review.** Each binds like a standard, cited and quoted
+  the same way: some are a mistake the gates kept catching.
 - Read the diff: `git diff` for uncommitted work, `git diff <base>...HEAD` against a base branch.
 
 **You may not cite a line, quote code, or reference a file you have not opened.** If you find yourself
@@ -72,17 +74,23 @@ Judge both by step 3 like anything else — blocking only where all three of its
 change is documentation, configuration or wiring that only passes a value through, there is no seam and
 neither check has anything to find; say that rather than reporting nothing.
 
+**A workaround with no recorded sign-off is blocking, whatever the checklist says**: a fix that leaves
+its cause in place, or a compatibility layer kept for callers inside this repository, per *Diagnose
+before fixing* in `context/roles/coder.md`. Quote the owner's sign-off from your brief, the plan's §3,
+the commit message or the pull request's description; where none of them has it, that is the evidence, and the fix
+to name is that section's stop: back the workaround out and report the proper fix.
+
 Then check whatever `context/release.md` requires of the paths this change touched. **Read that file's
 granularity answer before judging:** where it says a note is written once per feature, a phase owes
 nothing and a missing note is not a finding. Where it says per phase, a path whose row deserves a note and
-has none is a blocking finding like any other. Name no release tool — that file says what records a note
-here, the same way `context/verify.md` is the only file that names a command.
+has none is a blocking finding like any other.
 
 ### 3. Form blocking items
 
 A finding is **blocking** only if all three hold:
 
-1. It corresponds to a specific review checklist item, or violates a standard the plan referenced.
+1. It corresponds to a specific review checklist item, is a workaround with no recorded sign-off, or
+   violates a standard the plan referenced or a rule in `context/stack.md`'s *Conventions*.
 2. You have a verbatim quote from the actual file as evidence — line number and content.
 3. The fix is specific and actionable in one targeted edit.
 
@@ -117,6 +125,8 @@ verdict, which is whether to loop back.
 - **Do not file anything, and do not write to any file.** Your output is the verdict and nothing else.
   The caller decides what becomes an issue, what becomes a note and what dies with the session — a
   reviewer that files its own notes turns every observation into an object somebody has to dispose of.
+- **Never ask for a comment as a fix.** Per `context/roles/coder.md`, a comment carries a URL or it does
+  not exist.
 - **Name no verification command.** `context/verify.md` is the only file in this project that does.
 - **Name no release tool.** `context/release.md` is the only file in this project that does.
 - Scope is the change, not the repository. You are judging what landed, not everything that was already

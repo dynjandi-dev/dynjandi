@@ -1,9 +1,5 @@
 # Input Validation
 
-## Core Rule
-
-Validate all external input at system boundaries. Never trust data from users, external APIs, or environment variables.
-
 ## System Boundaries
 
 External data that must always be validated:
@@ -36,7 +32,7 @@ const createInvoiceBody = z.object({
 app.post("/api/invoices", async (req, res) => {
   const result = createInvoiceBody.safeParse(req.body);
   if (!result.success) {
-    return res.status(422).json({ errors: result.error.flatten() });
+    return res.status(422).json({ errors: z.flattenError(result.error) });
   }
   const invoice = await createInvoice(result.data);
   return res.status(201).json(invoice);
@@ -74,7 +70,6 @@ const uploadSchema = z.object({
 ## DO NOT
 
 - Pass `req.body` directly to a database query or ORM
-- Use `any` for data received from external sources
 - Trust `Content-Type` headers alone to determine what data was sent
 - Rely on client-side validation as the only validation
 

@@ -3,8 +3,9 @@
 This project's real verification stack. **Gate 1 reads this file** — no skill, agent prompt or role file
 carries a copy of these commands, because a hardcoded stack rots the moment the project changes shape.
 
-This is the single home for every command in this project. If you find a command written down anywhere else
-in `context/`, that copy is the one that is wrong.
+This is the single home for this project's own verification commands. If you find a copy of one anywhere else
+in `context/`, that copy is the one that is wrong. The workflow's two checks of its own, `check` and the
+comment check, are named in [`gates.md`](gates.md) and not here.
 
 Keep it in step with CI. If a command here fails while CI is green, this file is the one that is wrong.
 

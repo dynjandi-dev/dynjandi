@@ -178,7 +178,6 @@ For very small services (a single endpoint, a CLI tool), plain PHP with carefull
 ## DO NOT
 
 - Pick a framework based on tutorials you've seen recently — pick based on project shape and team experience
-- Mix frameworks (Laravel + Symfony components fight each other's conventions)
 - Build a custom mini-framework when Slim or Symfony covers the use case
 - Skip a framework "because it's just a small project" and reimplement routing, DI, validation, and logging from scratch
 

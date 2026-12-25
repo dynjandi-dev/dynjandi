@@ -6,7 +6,6 @@ Write code that the next engineer (or AI agent) can understand, change, and dele
 
 ## DO
 
-- Colocate feature-specific logic with the feature
 - Delete dead code rather than commenting it out
 - Name things after their intent, not their implementation
 - Keep functions and components focused on a single responsibility
@@ -50,8 +49,6 @@ features/
     invoice.types.ts       ← types scoped to this feature
     invoice.api.ts         ← data fetching scoped to this feature
 ```
-
-Move to `shared/` only when used across 3+ features.
 
 ## PRIORITY
 

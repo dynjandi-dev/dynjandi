@@ -71,6 +71,31 @@ where this tool wrote a reviewer into a host-specific directory, that is what th
 
 **Offloaded to `<the exact invocation>`.**
 
+## Plan review
+
+Exactly one of the three answers below is this project's. Keep it, delete the others.
+
+**Shipped as:** a fresh subagent, with none as its fallback. **A file without the section reads as none**,
+so an install updated past this section keeps planning as it did until `/onboard` writes it. There is no
+in-host answer: the context that drafted the plan reviewing it is the correlation the review exists to
+avoid.
+
+Offloaded is worth most where another model is available: a reader trained apart from the planner misses
+different things. Its brief is the one `/feature-plan` writes, and it cites the draft's path, so record
+whether the executor was observed reading this repository, as for an external coder.
+
+### The three answers, copy-ready
+
+**None — `/feature-plan` writes its draft unreviewed.**
+
+**A fresh subagent, where this runtime provides one — otherwise none, and `/feature-plan` says so.** It
+reads a drafted plan against the code and **adds findings, never plan text**; `/feature-plan` takes or
+rejects each. Another model, offloaded, is the least correlated reader. A file without this section reads
+as *none*.
+
+**Offloaded to `<the exact invocation>`.** Repository reads verified: `<yes / needs content inline>`,
+`<when>`.
+
 ## Branch and worktree
 
 Fill this in only where [`git.md`](git.md)'s *Where work lands* is a branch or a worktree per feature.

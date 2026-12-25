@@ -92,11 +92,8 @@ gitleaks protect --staged
 
 ## DO NOT
 
-- Hardcode API keys, passwords, or tokens in source code
-- Log secrets (even in debug mode)
 - Pass secrets as command-line arguments (visible in process list)
 - Store secrets in `localStorage` or cookies without encryption
-- Use the same secret across environments
 
 ## See Also
 

@@ -106,8 +106,6 @@ Fork (copy and modify) when:
 - You need different default props or variants permanently
 - The upstream component API doesn't fit your use case
 
-Do not fork to change only styles — use CSS variables instead.
-
 ## See Also
 
 - [`tailwind.md`](tailwind.md) — utility classes and theming

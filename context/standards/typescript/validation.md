@@ -59,7 +59,7 @@ const result = userSchema.safeParse(raw);
 
 if (!result.success) {
   // result.error.issues contains field-level errors
-  return { error: result.error.flatten() };
+  return { error: z.flattenError(result.error) };
 }
 
 const user = result.data;

@@ -15,7 +15,7 @@ Code is read far more than it is written. Optimize for the reader.
 
 ## DO NOT
 
-- Write comments that explain what the code does (use a better name instead)
+- Write a comment without a URL (use a better name, a type or a test instead)
 - Chain more than 3–4 operations without an intermediate named variable
 - Use ternaries for non-trivial conditions
 - Nest ternaries
@@ -23,21 +23,26 @@ Code is read far more than it is written. Optimize for the reader.
 
 ## Comments
 
-Write a comment only when the **why** is non-obvious:
-- A hidden constraint or business rule
-- A workaround for a specific bug or browser quirk
-- A subtle invariant that would surprise a reader
+A comment carries an `http(s)://` URL to something outside the project — the upstream bug, the
+specification, the vendor's note — or it does not exist. Everything else a comment would say goes into a
+name, a type, an assertion or a test:
 
-Do not write comments that describe what the code does. The code already says that.
+- A hidden constraint or business rule → a named constant, a type, or a test that fails without it
+- A subtle invariant → an assertion, or a type that cannot hold the wrong value
+- A workaround for a specific bug or browser quirk → a name that says what it works around, and the bug's
+  URL
+
+Directives a tool reads (`eslint-disable`, `@ts-expect-error`, `biome-ignore`, a license header) are not
+comments for this rule; their reason goes on the directive.
 
 ```ts
-// BAD: explains what
-// increment the counter
-count += 1;
+// BAD: explains what, and the next reader takes the why as settled
+// Safari fires the resize event on scroll, so debounce
+window.addEventListener("resize", debounce(onResize, 100));
 
-// GOOD: explains why
-// Safari fires the resize event on scroll — debounce to avoid layout thrash
-window.addEventListener("resize", debouncedResize);
+// GOOD: the name says what it does, the URL says why it has to
+// https://bugs.webkit.org/show_bug.cgi?id=<the bug>
+window.addEventListener("resize", debounceSafariScrollResize(onResize));
 ```
 
 ## Control Flow

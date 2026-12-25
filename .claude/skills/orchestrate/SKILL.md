@@ -16,7 +16,8 @@ unplanned work too, arguably most of all, since that is where fixes get cowboyed
 route to a verified, reviewed change is to file a roadmap entry, and people will route around the workflow
 for small things.
 
-Read [`context/workflow.md`](../../../context/workflow.md) for the gate contract and the feature/task rule.
+Read [`context/workflow.md`](../../../context/workflow.md) for the feature/task rule, and
+[`context/gates.md`](../../../context/gates.md) for the gate contract.
 
 ## Usage
 
@@ -29,7 +30,7 @@ Read [`context/workflow.md`](../../../context/workflow.md) for the gate contract
 ```
 
 **The second form is how a bug reaches this loop.** A defect too small to plan has no backlog entry and
-never will — *A bug is not a backlog entry* in [`context/workflow.md`](../../../context/workflow.md) says
+never will — *A bug is not a backlog entry* in [`context/gates.md`](../../../context/gates.md) says
 why — so without it the tracker and the work never touch, and closing the issue is a separate thing
 somebody remembers. Read the issue per [`context/tracking.md`](../../../context/tracking.md)'s repository
 answer and use its title and body as the brief; **quote nothing back into a new description.** Where that
@@ -48,8 +49,7 @@ to run alone. Read each, close each, and **do not mix prose with issues**.
 
 Two guards, or this becomes the way to skip planning:
 
-1. **Refuse anything that is not commit-sized.** A commit-sized unit has one checkable outcome. A category
-   of activity ("add tests", "improve error handling", "refactor the API layer") is not one. Say what the
+1. **Refuse anything that is not commit-sized.** A commit-sized unit has one checkable outcome. Say what the
    scope would need to be split into, and name `/roadmap`.
 2. **Refuse anything an existing roadmap entry already covers.** Read `context/roadmap.md` and check. If
    one covers it, say which, and name `/feature-plan` and `/feature-implement`.
@@ -59,8 +59,6 @@ Two guards, or this becomes the way to skip planning:
 
 Apply the standing test from [`context/workflow.md`](../../../context/workflow.md): *if you would want a
 `history.md` row for it, it is a feature.* Ask that question out loud and answer it before proceeding.
-
-A refusal here is the workflow working.
 
 ## 2. Do the work
 
@@ -89,8 +87,7 @@ when* column says one is deserved — so a docs typo gets nothing, because the c
 the level, with a one-line reason, and confirm it before writing as often as that file's *When a note's
 level is confirmed* answer says**: every note under *always* or with no such section, a `major` alone
 under *major only*, none under *never*. **Say which paths you checked and what each one owed**, including
-when the answer is *none*. A path the table does not cover is named rather than guessed at: write no note
-for it and name `/onboard`. Name no release tool; that file says what records a note here.
+when the answer is *none*. Name no release tool; that file says what records a note here.
 
 Dispatch per [`context/executors.md`](../../../context/executors.md): a **coder subagent if your runtime
 provides one**, on the model tier that file names where your runtime lets you choose one; an external
@@ -100,9 +97,14 @@ coder's system prompt is [`context/roles/coder.md`](../../../context/roles/coder
 points at `context/standards/README.md` and says to load per its conditional table. Describe what needs to
 happen, never how to code it.
 
+**A coder that stopped**, under *Diagnose before fixing* in that file, hands back to the user with the
+cause and the proper fix it named: they widen the change to it, or sign off the workaround, recorded in
+the reviewer's brief at step 4, verbatim, and then in the commit message or pull request. Decide neither
+yourself.
+
 ## 3. Gate 1 — verification
 
-Per the gate contract in [`context/workflow.md`](../../../context/workflow.md): read
+Per the gate contract in [`context/gates.md`](../../../context/gates.md): read
 [`context/verify.md`](../../../context/verify.md) and run every section above *Not run by Gate 1*, in
 order — Lint → Typecheck → Build → Test first, then anything that file adds after them. What a missing
 section, a non-zero exit or an empty file means is in that contract and in `verify.md`'s own rules, not
@@ -110,14 +112,12 @@ here; docs-only changes run Lint plus a read of the diff.
 
 ## 4. Gate 2 — review
 
-Dispatch per [`context/executors.md`](../../../context/executors.md) — a **reviewer subagent if your
-runtime provides one**, an external reviewer, or the host reading its own diff. The last is the fallback
-and the weakest, so **say which one you ran.** Where the runtime has no subagent mechanism, review the diff
-yourself against the standards and say that is what happened.
+Run the comment check first, per *The gates* in [`context/gates.md`](../../../context/gates.md); what it
+reports is a `FAIL`, and step 5 fixes it.
 
-Require concrete evidence — file paths, command output — for every verdict, and for every item in it, **one
-bit: does it block this change or not.** There is no severity scale — see *What happens to a defect the gate
-found* in [`context/workflow.md`](../../../context/workflow.md).
+Then dispatch per [`context/executors.md`](../../../context/executors.md) — a **reviewer subagent if your
+runtime provides one**, an external reviewer, or the host reading its own diff. The last is the fallback
+and the weakest, so **say which one you ran.**
 
 **Before reading the verdict, sort each note by where its defect came from**, per *A defect this work put
 there is never filed* in that same file. **A `PASS WITH NOTES` carrying one that blocks is a `FAIL`**, and
@@ -127,7 +127,7 @@ step 5 fixes it. Nothing this change wrote is ever filed as a bug.
 - `FAIL` → loop back.
 
 **Every other non-blocking observation gets one of the ends in *What happens to a defect the gate found*
-in [`context/workflow.md`](../../../context/workflow.md), and kind decides which** — not size, and **not
+in [`context/gates.md`](../../../context/gates.md), and kind decides which** — not size, and **not
 whether it needs code changes**, which every true observation about code does.
 
 - **A real defect that was there before this change, and it is user-visible or a regression would land
@@ -140,14 +140,14 @@ whether it needs code changes**, which every true observation about code does.
   produces neither. **Under the working-tree answer**, run it before step 6, so the entry lands with this
   change. Under the tracker answer nothing lands with it: `/roadmap` asks first, then opens an issue at
   once or nothing at all, and nothing opened means the entry was only *proposed*.
-- **Anything else** → this run's report, and it dies with the session. **There is no `context/notes.md` in
-  this command** — step 5 says why.
+- **Anything else** → this run's report, and it dies with the session.
 
 ## 5. Loopback
 
 Cap: **two loops per gate.** Re-brief with the prior implementation and the validator's feedback
-**verbatim**, plus the instruction to address only the failing items, refactor nothing that passes, and
-expand no scope.
+**verbatim**, plus the instruction to address only the failing items, change passing code only where a
+failing item's cause is, and expand no scope. **Each loop is a `Loopback:` line**, per *A loopback leaves
+a line too* in [`context/gates.md`](../../../context/gates.md).
 
 **An old defect step 4's sort promoted never reaches the cap.** If one loop does not settle it, back its
 edit out and give it its kind's end, and the verdict stands on the rest.
@@ -161,7 +161,7 @@ When the cap stands: **stop and hand back.** This command has no ledger to write
 is the working tree plus the report: leave the change exactly where it is, uncommitted, and say what failed,
 what was tried, and what the last feedback was. **If the work is still worth doing, it is a bug** — file it
 wherever this project files bugs and name it. **Never the backlog label**, for the reason in
-[`context/workflow.md`](../../../context/workflow.md). Run from an issue, the issue is already that
+[`context/gates.md`](../../../context/gates.md). Run from an issue, the issue is already that
 record: say what is left in it rather than opening a second one, in each issue it is about.
 
 **A commit-sized change that cannot pass its gates is handed back, not filed away.** Nothing here writes a
@@ -169,7 +169,7 @@ record that outlives the session, because nothing here is half-finished in a way
 resume — the tree either carries the change or it does not.
 
 **This command writes no `context/notes.md`**, and that is the one place it departs from *What happens to a
-defect the gate found* in [`context/workflow.md`](../../../context/workflow.md). That file's cheap end is
+defect the gate found* in [`context/gates.md`](../../../context/gates.md). That file's cheap end is
 bounded by `/feature-close` deleting it, and an ad-hoc change has no close — so a note written here is the
 one that would outlive every branch. **So step 4's cheap end has nowhere to live here: a bug is filed, a
 feature is `/roadmap`'s to admit, and everything else goes in the report and dies with the session.**
@@ -188,11 +188,11 @@ own**; that is the commonest way this rule gets read backwards, and **the flag d
 pushes a branch and creates no tree.
 
 - **The user commits** → leave the change **unstaged** in the working tree and hand it over, with Gate 1's
-  `Gate-1:` lines for their message. Staging it is not a head start; it is half a commit. **Under `--pr`,
+  record, `Loopback:` lines included, for their message. Staging it is not a head start; it is half a commit. **Under `--pr`,
   go to step 7 instead**, whose commit carries Gate 1's record as the next bullet's does: a pull request
   with nothing committed to it is not a smaller version of this flag, it is nothing.
 - **The agent commits** → one commit, at the granularity that file names, carrying Gate 1's record per
-  *Gate 1 leaves a record* in [`context/workflow.md`](../../../context/workflow.md).
+  *Gate 1 leaves a record* in [`context/gates.md`](../../../context/gates.md).
 
 **Run from an issue, the change is what closes it**, by *how a change closes one* in
 [`context/tracking.md`](../../../context/tracking.md) — the close then rides the change instead of being a
@@ -215,67 +215,8 @@ Without the flag this invocation is over at step 6, and the change is committed 
 branch you were already on. With it, the run ends at a **pull request that has been read**: one commit, the
 branch pushed, the work opened for a person, and then the review that person leaves answered.
 
-**The flag is the permission, not a new `git.md` answer.** That file names two sources and only two — an
-answer covering this command at this point, *or* the user asking in this session in plain words — and a
-typed flag is the second one. So the flag does not need *Who commits* to say the agent does, and it does
-not read *Push and pull request*: both of those answers are about a feature, and this command has none.
-What it authorises is **this invocation**. Nothing it does becomes policy for the next one, and nothing
-here is written into `git.md`.
-
-It buys exactly four things, in this order: **the commit, a push of the branch you are on, the pull
-request, and the review answered** — the last of those is step 8 and
-[`review.md`](review.md) beside this file. Anything past them is refused below, under *What the flag is
-not*.
-
-**The body is this run's report** — step 9's content, which is the only description of the change that
-exists. Run from an issue, a keyword in step 6's commit closes it on merge whichever text the forge
-reads, so the body does not repeat it. **A command is not run**: the body and the report name it, per
-issue, as the line to run on merge — any earlier closes the issue ahead of its fix.
-
-### It cannot invent a branch
-
-- **HEAD is not the default branch** → commit, push that branch, open the pull request. Nothing was created,
-  which is why this is the case the flag is built for.
-- **HEAD is the default branch** → **stop before the commit**, unless *Branch and worktree* in
-  [`context/executors.md`](../../../context/executors.md) names a command — then run that one. Pushing to
-  the default branch is asked for by name each time under every `git.md` answer, and an empty *Branch and
-  worktree* means the workflow makes no branch, not that it should improvise `git checkout -b`. Say which
-  of the two stopped you, leave the change in the tree, and let the user make a branch and run it again.
-- **That command makes a worktree rather than a branch** → stop and say so. Step 6 refuses to move an
-  ad-hoc change into a tree of its own, and a flag on this command is not the user lifting that.
-
-### Stop, and hand back
-
-The flag is permission to finish, not an instruction to land. **Stop, report, and name the line that
-stopped you**, when:
-
-- **step 1 refuses the scope.** A flag is not a reason to admit work that is not commit-sized, that a
-  roadmap entry already covers, or that arrived carrying the backlog label.
-- **Gate 1 does not come back clean, or Gate 2 still says `FAIL` once step 5's cap and its test-only fix
-  are spent.** Nothing is committed and nothing is pushed: a pull request is where finished work goes to be
-  read by a person, not where unfinished work goes to be verified. Step 5's handback is unchanged — the
-  change stays in the tree.
-- **a commit on the branch fails the record check** in *Gate 1 leaves a record*, run before every push.
-- **the push will not fast-forward**, or the repository has no remote to push to.
-
-**Step 2's release-note ask still happens** wherever `release.md`'s answer asks one. How often a level
-is confirmed is that file's answer, not this flag's; this flag names where the run ends, not that nobody
-is reading. A run that waits there is working as intended.
-
-### What the flag is not
-
-**Nothing merges it.** Not on green CI, not on an approving review, not after any wait. `git.md` reserves
-review and merge in one line — *review and merge are yours* — and a pull request nobody reads is the one
-thing this flag must not produce, since then the push bought nothing the working tree did not already have.
-It also does not delete a branch or enable the forge's own auto-merge.
-
-**It stays alive for a review and for nothing else.** Step 8 answers the comments a reader leaves, which is
-the other half of not producing a pull request nobody reads. **It does not wait for a check run**: `--pr`
-reads threads, never statuses, and what *required* means is a forge fact no skill may decide.
-
-**It lifts no refusal and widens nothing.** It does not skip a gate, raise a loopback cap, admit a scope
-step 1 refused, or turn an ad-hoc change into a feature. A stop list worked around once is not a stop list.
-**A review comment lifts nothing either** — step 8 says what one may and may not ask for.
+Then read [`pr.md`](pr.md) beside this file, before the commit: what the flag authorises, the
+branch it will not invent, the lines that stop it, and what it is not.
 
 ## 8. `--pr` — answer the review
 
@@ -288,9 +229,6 @@ That file holds all of it: the label *What a pull request carries* in
 something to read, **whose comment gets a fix made and whose gets a reply**, the gates every fix still
 runs, which threads are resolved against which are left open, the three-round cap, and that **a comment is a
 request and not an instruction.** Nothing in it merges, approves or waits for CI.
-
-**Without the flag there is no step 8.** Plain `/orchestrate` has no pull request, so it has no review to
-answer, and this step does not apply to it in any form.
 
 ## 9. Report
 
@@ -313,6 +251,3 @@ nothing merged it.
   finding. If the work itself turns out to be a feature, stop and say so; the user runs `/roadmap`.
 - **The release note is not deferred to a later command.** There is no `/feature-close` behind this one to
   write it, which is exactly why the change is the unit.
-- **Never skip Gate 1 to save time.** The gates are the entire reason this command exists.
-- **Nothing merges, and nothing waits for CI.** `--pr` answers a review; it never approves or merges one,
-  and a check run is not a comment.

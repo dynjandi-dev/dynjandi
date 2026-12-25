@@ -27,7 +27,6 @@ Reference: [Common mistakes with React Testing Library](https://kentcdodds.com/b
 - Use snapshot tests — they break constantly and encode nothing meaningful
 - Mock things you do not own (browser APIs, global state) without good reason
 - Assert on CSS class names or DOM structure
-- Write tests that are tightly coupled to component internals
 
 ## Query Priority
 

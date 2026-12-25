@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { main } from "../src/cli.js";
 import { containerOrigin, planContainerAccess } from "../src/dev/containers.js";
 import { startServer } from "../src/dev/server.js";
+import { restoreEnv } from "./support/env.js";
 import { waitFor } from "./support/wait.js";
 
 // Expected values come from the plan (#43), not from the code under test:
@@ -192,7 +193,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  process.env = { ...savedEnv };
+  restoreEnv(savedEnv);
   rmSync(work, { recursive: true, force: true });
 });
 

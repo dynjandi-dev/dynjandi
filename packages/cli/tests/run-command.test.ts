@@ -5,6 +5,7 @@ import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { main } from "../src/cli.js";
+import { restoreEnv } from "./support/env.js";
 import { startStubRenderer } from "./support/stub-renderer.js";
 import { waitFor } from "./support/wait.js";
 
@@ -265,7 +266,7 @@ describe("dev --containers -- <command>", () => {
     process.env["FAKE_DOCKER_NETWORK"] = '[{"Gateway":"192.0.2.1"}]';
   });
   afterEach(() => {
-    process.env = { ...savedEnv };
+    restoreEnv(savedEnv);
   });
 
   const ENV_REPORT = `require("node:fs").writeFileSync(process.argv[1], JSON.stringify({

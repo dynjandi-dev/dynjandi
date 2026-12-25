@@ -17,9 +17,6 @@ plan, or an active feature cannot have its answer flipped and its data left behi
 read an empty tracker and report an empty backlog, while the entries sat in a file nothing opens any more.
 `/onboard` refuses to write that state; this command is how it is reached instead.
 
-Read [`context/workflow.md`](../../../context/workflow.md) for the tier model and
-[`context/tracking.md`](../../../context/tracking.md) for how this project's tracker answers each tier.
-
 ## Usage
 
 ```

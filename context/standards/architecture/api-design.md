@@ -103,7 +103,7 @@ export const apiErrorSchema = z.object({
   error: z.object({
     code: z.string(),              // machine-readable: "NOT_FOUND", "VALIDATION_FAILED"
     message: z.string(),           // human-readable, safe to show
-    details: z.record(z.unknown()).optional(),  // field errors, etc.
+    details: z.record(z.string(), z.unknown()).optional(),  // field errors, etc.
     requestId: z.string().optional(),
   }),
 });
@@ -116,7 +116,7 @@ return res.status(422).json({
   error: {
     code: "VALIDATION_FAILED",
     message: "Some fields are invalid",
-    details: result.error.flatten().fieldErrors,
+    details: z.flattenError(result.error).fieldErrors,
     requestId: req.id,
   },
 });
@@ -148,7 +148,7 @@ Common strategies:
 - URL prefix: `/v1/invoices`, `/v2/invoices`
 - Header: `Accept: application/vnd.acme.v2+json`
 
-Keep the old version working for one deprecation cycle (typically 1–2 releases). Document the migration path.
+Keep the old version working for one deprecation cycle (typically 1–2 releases) for consumers outside the repository. Document the migration path. Callers inside the repository are migrated in the change that makes the break, and get no deprecation cycle.
 
 ## Mock Servers
 
@@ -189,11 +189,8 @@ The server deduplicates on this key for some window (e.g., 24 hours).
 
 ## DO NOT
 
-- Hand-write FE types that mirror BE types — generate or infer instead
-- Return different error shapes from different endpoints
 - Mix snake_case and camelCase in the same API surface
 - Expose internal IDs / database errors / stack traces in error responses
-- Skip mocking in development — it slows everyone down
 
 ## PRIORITY
 

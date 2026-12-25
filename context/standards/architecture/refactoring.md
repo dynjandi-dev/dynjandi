@@ -2,21 +2,18 @@
 
 ## Core Rules
 
-- Preserve behavior
-- Prefer additive refactors
 - Write tests before refactoring untested code
-- Avoid massive rewrites unless explicitly requested
-- Ask before major architectural divergence
 
 ## Refactoring Strategies
 
 ### Additive Refactor (Preferred)
 
-Add the new implementation alongside the old. Migrate callers incrementally. Delete the old when all callers are migrated.
+Add the new implementation alongside the old, migrate every caller, and delete the old — **in the same
+change**, for every caller inside this repository.
 
 ```
 Step 1: Add new implementation (zero callers)
-Step 2: Migrate callers one by one
+Step 2: Migrate callers one by one, a commit each where that helps review
 Step 3: Delete old implementation
 ```
 
@@ -24,6 +21,11 @@ This is always safer than a big-bang rewrite because:
 - Each step is independently reviewable
 - Regressions are isolated
 - Rollback is possible at any step
+
+**No compatibility layer is kept for code inside the same repository.** An old API left in place for callers
+this change could have migrated is a second API to maintain, and nothing ever comes back to delete it. A
+deprecation cycle is for consumers outside the repository — see
+[`api-design.md`](api-design.md#versioning).
 
 ### Strangler Fig
 
@@ -48,7 +50,7 @@ Step 5: Run tests — fix regressions
 Step 6: Repeat for the next responsibility
 ```
 
-Do not extract all responsibilities in one commit. One extraction per PR is easier to review.
+Extract one responsibility per commit, so each step can be reverted on its own.
 
 ## Before Refactoring Untested Code
 
@@ -72,15 +74,14 @@ Step 4: Confirm the test still passes
 
 - Tests are failing that were passing before
 - The behavior is different — even if "improved"
-- The PR is impossible to review because the diff is too large
+- The change carries more than one concern
+- A workaround stands where the cause should have been fixed
 - You are rebuilding instead of reshaping
 
 ## Asking Before Proceeding
 
 Ask before:
 - Reorganizing the folder structure of a feature
-- Changing the state management approach
-- Replacing a library dependency
 - Changing how data flows through a module
 
 ## PRIORITY
@@ -94,4 +95,4 @@ Behavior preservation > Code quality improvement > Elegance
 - [`../philosophy/incremental-abstraction.md`](../philosophy/incremental-abstraction.md) — when to abstract
 - [`../philosophy/ai-agent-behavior.md`](../philosophy/ai-agent-behavior.md) — agent refactoring rules
 - [`../react/testing.md`](../react/testing.md) — write tests before refactoring untested code
-- [`../tooling/ci.md`](../tooling/ci.md) — PR sizing and additive PRs
+- [`../tooling/ci.md`](../tooling/ci.md) — one concern per pull request

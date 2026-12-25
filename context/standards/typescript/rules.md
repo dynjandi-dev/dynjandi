@@ -3,24 +3,24 @@
 ## DO
 
 - Enable `"strict": true` in all projects — no exceptions
-- Prefer union types over enums: `type Status = "active" | "inactive"` not `enum Status`
 - Prefer generated API types (from OpenAPI, tRPC, Prisma) over hand-written DTOs
 - Use schema-driven validation (Zod) for all external data
 - Use explicit, descriptive type names
 - Prefer `interface` over `type` for object shapes. Use `type` only when interfaces cannot express what you need (unions, intersections, mapped/conditional types, primitive aliases)
 - Prefer `unknown` over `any` for untyped external input
-- Prefer `async/await` over `.then().catch()` chains for sequential async flow
 - Use `satisfies` operator to validate against a type without widening
 - Use `const` assertions for literal types where appropriate
 
 ## DO NOT
 
-- Use `any` — use `unknown` and narrow
 - Use type assertions (`as SomeType`) unless interfacing with third-party types you cannot change
 - Write duplicate DTOs for the same data shape (frontend + backend)
 - Perform type gymnastics — if a type is hard to write, the underlying design may be wrong
-- Use `// @ts-ignore` or `// @ts-expect-error` without a comment explaining why
+- Use `// @ts-ignore` or `// @ts-expect-error` without a reason on the directive itself
 - Use `namespace` or `module` declarations in new code
+
+The starters in `templates/` reject `any` (`noExplicitAny` in `biome-example.json`, `no-explicit-any` in
+`eslint.config.js`) and `enum` (`erasableSyntaxOnly` in `tsconfig.json`), so neither is restated here.
 
 ## Function Declarations Over Arrow Expressions
 
@@ -53,8 +53,6 @@ Reasoning:
 - `this` binding is irrelevant for module-level functions
 
 ## Interfaces Over Type Aliases
-
-Prefer `interface` for object shapes. Use `type` only when `interface` cannot express what you need.
 
 ```ts
 // GOOD — interface for object shapes

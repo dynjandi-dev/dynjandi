@@ -5,9 +5,6 @@ names the tracker. Every step in that file holds; this says what changes.
 
 ## Under the tracker answer
 
-Read [`context/tracking.md`](../../../context/tracking.md) first. This command still writes nothing and
-still ends with exactly one next action.
-
 **Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
 and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
 that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
@@ -72,13 +69,11 @@ Add these to step 3, and stop on them the same way:
   it is a rendering of the ledger rather than a second answer — so **the body wins, always**, and this
   command reports the disagreement rather than resolving it. Two shapes: a body holding a ledger with no
   label, which is an interrupted `/feature-plan` or a plan written by hand; and a label on a body with no
-  ledger, which is a label applied by hand. Say which issue and which way round. **This command writes
-  nothing, so it does not fix either one** — naming it is the whole of the job, and the fix is a person's.
+  ledger, which is a label applied by hand. Say which issue and which way round.
   **This is the only place the label is looked at at all**, and looking is not reading: no next action, no
   ranking and no report line anywhere else may be derived from it.
 - **A stale claim.** An issue assigned whose last comment is old — the phase opened and nothing since. The
-  heartbeat is what makes this visible; say how long, and that reclaiming is a person's decision. **Never
-  un-assign someone else's agent.**
+  heartbeat is what makes this visible; say how long, and that reclaiming is a person's decision.
 - **A `done` row carrying no evidence in its Note** — neither a commit sha, nor, under
   [`context/git.md`](../../../context/git.md)'s *the user commits*, a statement that the change is
   uncommitted and where. A body edit cannot ride the commit under this answer, so the Note is the only

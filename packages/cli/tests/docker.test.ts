@@ -13,6 +13,7 @@ import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { main } from "../src/cli.js";
+import { restoreEnv } from "./support/env.js";
 import { type StubRenderer, startStubRenderer } from "./support/stub-renderer.js";
 import { waitFor } from "./support/wait.js";
 
@@ -136,7 +137,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  process.env = { ...savedEnv };
+  restoreEnv(savedEnv);
   await stub.close();
 });
 

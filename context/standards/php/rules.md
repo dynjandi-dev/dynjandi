@@ -14,7 +14,6 @@
 
 ## DO NOT
 
-- Use untyped parameters or return values
 - Pass `array` as a data contract — use DTOs or value objects
 - Use generic class names: `Manager`, `Helper`, `Util`, `Common`, `Base`, `Handler` (unless it's actually a PSR-15 handler)
 - Use deep inheritance chains — prefer composition

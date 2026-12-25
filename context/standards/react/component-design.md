@@ -21,16 +21,15 @@ features/
     invoice.api.ts
 ```
 
-Do not scatter invoice logic across `components/`, `hooks/`, `types/`, `api/` at the root level.
-
 ## DO
 
 - Keep components reasonably scoped — render one thing well
 - Decompose when a file becomes hard to scan
-- Use composition to avoid deep prop drilling
 - Use compound components for tightly coupled UI groups
 - Prefer explicit props over spreading unknown props onto DOM elements
-- Forward refs with `forwardRef` when wrapping native elements
+- Take `ref` as an ordinary prop when wrapping a native element and pass it on — React 19 passes `ref` to
+  function components, so new code needs no `forwardRef`. On React 18, which strips `ref` from a function
+  component's props, wrap with `forwardRef` instead
 
 ## DO NOT
 

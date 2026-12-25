@@ -104,7 +104,7 @@ plugin cannot be dropped into that starter as it stands — migrate the config t
 ## DO NOT
 
 - Run both Biome and Prettier on the same files — they will conflict
-- Disable rules with `// biome-ignore` without a specific comment explaining why
+- Disable rules with `// biome-ignore` without a specific reason on the directive itself
 - Skip `biome ci` in CI pipelines
 
 ## See Also

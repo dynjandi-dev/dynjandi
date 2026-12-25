@@ -2,7 +2,9 @@
 
 ## Core Rules
 
-- Prefer controlled inputs
+- Let the form library own each field's state, bound the way that library binds it: TanStack Form's fields
+  are controlled; React Hook Form's `register` leaves native inputs uncontrolled, and `Controller` binds a
+  component that takes `value` and `onChange`
 - Validate with a shared Zod schema (used on both client and server)
 - Use optimistic updates for responsive UIs
 - Handle loading and error states explicitly
@@ -19,13 +21,11 @@ Do not build custom form state management with `useState` arrays.
 
 ```tsx
 import { useForm } from "@tanstack/react-form";
-import { zodValidator } from "@tanstack/zod-form-adapter";
 import { createInvoiceSchema } from "~/features/invoices/invoice.schema";
 
 function CreateInvoiceForm() {
   const form = useForm({
     defaultValues: { title: "", amount: 0 },
-    validatorAdapter: zodValidator(),
     validators: {
       onChange: createInvoiceSchema,
     },
@@ -46,7 +46,7 @@ function CreateInvoiceForm() {
               onChange={(e) => field.handleChange(e.target.value)}
             />
             {field.state.meta.errors.map((error) => (
-              <span key={error} role="alert">{error}</span>
+              <span key={error?.message} role="alert">{error?.message}</span>
             ))}
           </label>
         )}
@@ -56,6 +56,10 @@ function CreateInvoiceForm() {
   );
 }
 ```
+
+TanStack Form v1 takes the Zod schema itself, as a Standard Schema, with no adapter package and no
+`validatorAdapter` option. Each entry of `field.state.meta.errors` is then an issue object, so render its
+`message`.
 
 ## React Hook Form Pattern
 
@@ -145,7 +149,7 @@ const { mutate } = useMutation({
 ## PRIORITY
 
 ```
-Schema validation > Controlled inputs > Optimistic updates
+Schema validation > Library-owned field state > Optimistic updates
 ```
 
 ## See Also

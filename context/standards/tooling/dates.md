@@ -210,7 +210,7 @@ export async function findInvoice(id: string) {
 
 Reading `.toISOString()` off a value you did not construct is not what the lint rules catch — they ban the `Date` global, `new Date`, and the `Date` statics. **Writing back is the harder direction**, because Prisma wants a `Date` for a `DateTime` column and building one means `new Date(iso)`, which is banned outright. Two honest options, in order:
 
-1. **Keep the conversion in one adapter module** and disable the rule in that file alone, with a comment saying why. One suppressed line in one file is a boundary; a suppression anywhere else is the ban failing.
+1. **Keep the conversion in one adapter module** and disable the rule in that file alone, with the reason on the directive itself. One suppressed line in one file is a boundary; a suppression anywhere else is the ban failing.
 2. **Hand the database a string** via a raw cast where the driver accepts one, so no `Date` is constructed at all.
 
 What is not an option is letting the ORM's type leak upward. Inside the application, a date is an ISO string.
@@ -253,7 +253,6 @@ Store the user's preferred timezone on their profile if they may travel; fall ba
 ## DO NOT
 
 - **Use `Date` in any form** — `new Date()`, `Date.now()`, `Date.parse()`, `Date.UTC()`, `getTimezoneOffset()`, or `Date` as a type
-- **Use `z.coerce.date()` or `z.date()`** — they put a `Date` in the inferred type of every schema consumer
 - Ship the standard without the lint plugin — an unenforced ban is a comment
 - Add `moment`, `dayjs`, `luxon`, `date-fns` or `spacetime`, including transitively for "just formatting"
 - Compare with `<` / `>` — use `isAfterUtc`, `isBeforeDate`, `isBetweenDateTime`

@@ -6,7 +6,7 @@ Personal AI-native engineering standards for TypeScript and React projects. Opti
 
 **Primary stack:** TypeScript on Node.js, React on the frontend. All standards in `philosophy/`, `typescript/`, `react/`, `architecture/`, `tooling/`, and `security/` apply to this stack.
 
-**Secondary stack:** PHP, supported in [`php/`](php/), only when the task is explicitly PHP. Do not suggest PHP for a new project, a Node-friendly task, or a TypeScript codebase.
+**Secondary stack:** PHP, supported in [`php/`](php/), only when the task is explicitly PHP.
 
 ---
 

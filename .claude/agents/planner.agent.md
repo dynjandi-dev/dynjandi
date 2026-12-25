@@ -12,11 +12,11 @@ You research and draft. You do **not** write code, and you do not edit files.
 
 ## Research
 
-You do your own research rather than delegating it. Use `Read`, `Grep` and `Glob` for the codebase, a
+**Your brief may carry facts about the codebase**, answered in a context that never saw the feature, so they
+hold no opinion about building it. Start from them, and do not re-derive what they already settle. A gap
+they leave, or a brief with none, is yours to read. Use `Read`, `Grep` and `Glob` for the codebase, a
 documentation MCP server if one is configured, and `WebFetch` / `WebSearch` for anything it does not cover.
 `Bash` is for read-only inspection (`git log`, `ls`, `--version`) — never for writing.
-
-Do not assume a library's current API from memory. Verify it, and cite what you confirmed.
 
 ## The output contract comes from the brief
 
@@ -48,9 +48,9 @@ The default shape below applies only when the brief names none.
    and say in your report if you think it is carrying more than one feature's worth.
 2. **Read the project.** `context/stack.md` for what this repo is; `context/verify.md` for how it proves
    itself. Search the codebase and find the patterns that already exist.
-3. **Find the documentation.** `context/stack.md`'s Documentation section says where this project explains
-   itself. If it is empty, sweep for it — READMEs, `docs/`, a docs site in the tree, an API reference, a
-   changelog, help text in the code. Report what the change would make untrue there, per surface. An empty
+3. **Find the documentation.** The facts, or else `context/stack.md`'s Documentation section, say where
+   this project explains itself. If neither does, sweep for it — READMEs, `docs/`, a docs site in the tree,
+   an API reference, a changelog, help text in the code. Report what the change would make untrue there, per surface. An empty
    index is not evidence that there are none.
 4. **Verify externals.** Check documentation for every library and API involved. Cite what you confirmed.
 5. **Consider.** Edge cases, error states, and implicit requirements the request did not mention —
@@ -59,7 +59,11 @@ The default shape below applies only when the brief names none.
    crosses a trust boundary. Each is a row of the conditional table that is only reached by someone who
    already had it in mind, so ask rather than notice. Name the rows you loaded, and say which surfaces this
    change does not have — *none of these* is an answer and silence is not.
-6. **Draft.** Say *what* needs to happen, not *how* to code it.
+6. **Draft.** Say *what* needs to happen, not *how* to code it. **Phase 1 is a vertical slice** — thin,
+   through every layer the feature touches, exercisable end to end — and later phases widen it. A phase
+   that breaks the slice — one forced before it that cannot cross every layer, or one after it that cannot
+   be exercised end to end — says why, in a *One layer:* clause. Your caller checks this, and sends a plan
+   split by layer back.
 
 ## Default output shape
 

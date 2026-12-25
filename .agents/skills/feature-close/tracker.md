@@ -5,9 +5,6 @@ names the tracker. Every step in that file holds; this says what changes.
 
 ## Under the tracker answer
 
-Read [`context/tracking.md`](../../../context/tracking.md) first. **The refusal is unchanged** — every
-phase finished — and so is everything about pushing.
-
 **Where the plan lives is [`context/tracking.md`](../../../context/tracking.md)'s *where a plan is written
 and read*.** On GitHub, and where that row is absent, it is the issue body, and this file is written for
 that. Where it names a field of its own, read *the body* below as that field wherever it means the plan,
@@ -27,6 +24,8 @@ body.
 | answered or waived, written into the item | a read-modify-write of the plan, guarded by the tracker's version where it has one |
 | the why names the filed issue | the closing comment names it, by its reference — both issues are in one tracker, so it is a reference rather than a path |
 | delete `context/notes.md` | **unchanged** — it is a file in a working tree under either answer, and it is deleted the same way |
+| a line of prose the user accepted, for a kind the gates kept catching | **unchanged** — `stack.md` and the standards are files in the tree, and the line rides what this command commits |
+| a check the user accepted, filed as an issue | **unchanged** — filed wherever this project files bugs, which the tracker answer does not move |
 
 **The archive is the closed issue**, and it is more than the file it replaces: the plan, the discussion
 that shaped it, the finished ledger with every phase's Note, and the pull request, all at one id that
@@ -68,10 +67,10 @@ Only *Who closes it* turns on `git.md`'s answer in this file, and that is why
 [`context/tracking.md`](../../../context/tracking.md) recommends pairing this substrate with the push
 answer rather than requiring it.
 
-**A filed owner check is an issue here like anywhere else, and it stays outside the one bit.** No backlog
+**A feature's owner checks are one issue here, and it stays outside the one bit.** No backlog
 label, no planned label, and **no `blocked by` relationship** — that primitive is between features, and an
-owner check is not one. It carries this project's own labels and whatever assignee the person who will do
-the check has, and nothing in the workflow acts on it again.
+owner check is not one. It carries this project's own labels and the assignees of whoever its boxes wait
+on, all of them, and nothing in the workflow acts on it again.
 
 **The release note is unchanged.** It is an artifact of the change rather than workflow state, so it is a
 file in this repository under both of [`context/tracking.md`](../../../context/tracking.md)'s answers —

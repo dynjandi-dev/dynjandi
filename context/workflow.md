@@ -15,16 +15,6 @@ running something else.
                   /feature-close                 ──▶ context/archive/ + a context/history.md row
 ```
 
-| Transition | Command |
-|---|---|
-| Tier 1 → a plan | `/feature-plan` |
-| a plan → being worked, then phase by phase | `/feature-implement`, or `/feature-implement --all` |
-| Tier 2 → retired | `/feature-close` |
-| no tier crossed | `/orchestrate [--pr]` — one ad-hoc gated change; `/release` — cut the accumulated notes into a release pull request; `/feature-status` — read-only; `/prototype` — a throwaway mockup |
-
-**Every command finds its own starting point.** Nothing has to be looked up first, and `/feature-status` is
-never a prerequisite for anything.
-
 This file holds the rules. Why each rule is what it is, and what was tried instead, is in
 [`workflow.notes.md`](workflow.notes.md). Nothing in the loop reads that file.
 
@@ -36,11 +26,12 @@ This file holds the rules. Why each rule is what it is, and what was tried inste
 | `/feature-plan` | Tier 1 → a plan document | `plans/<NAME>-PLAN.md`; the `active` marker only with `--activate` |
 | `/feature-implement` | activation, and the phases within a plan | the plan's ledger, the code, and a release note where [`release.md`](release.md) says *per phase* |
 | `/feature-status` | nothing — read-only | — |
-| `/feature-close` | Tier 2 → retired | `history.md`, `archive/`, the reference sweep, an end for every open question that still needs a person, a release note where [`release.md`](release.md) says *once per feature*, and the push and pull request where [`git.md`](git.md) says so |
+| `/feature-close` | Tier 2 → retired | `history.md`, `archive/`, the reference sweep, an end for every open question that still needs a person, a check or rule accepted for a repeated loopback, a release note where [`release.md`](release.md) says *once per feature*, and the push and pull request where [`git.md`](git.md) says so |
 | `/orchestrate` | one ad-hoc gated change | the code, a release note where [`release.md`](release.md) says one is owed, and under `--pr` the branch it pushes, the pull request it opens with the label [`git.md`](git.md) names, and a reply to every review comment on it |
 | `/release` | the one act that consumes notes | nothing of its own — it runs what [`release.md`](release.md)'s *Bump* wire names, on a branch [`executors.md`](executors.md) made, and ends at a pull request |
 | `/prototype` | one throwaway HTML/CSS mockup — no gates, no application code | `prototypes/<NAME>/`, and nothing else |
 | `/onboard` | the project-owned stubs | `verify.md`, `executors.md`, `git.md`, `tracking.md`, `release.md`, `stack.md`, and the pruning of what they replace |
+| `/vision` | the owner's statement of what the project is for | `vision.md`, and nothing else |
 | `/tracking-migrate` | moving existing state onto the substrate `tracking.md` names | issues, and the tree files they replace — never `history.md` or `archive/` |
 
 ## One source of truth per fact
@@ -71,20 +62,15 @@ go stale against the other.
 | Feature | `roadmap.md`, in the entry heading | `pending`, `active` |
 | Phase | the plan's ledger, Status column | `not started`, `in progress`, `blocked`, `done` |
 
-They are not synonyms. Spell them exactly as written — `not started` is two words, never `not-started`.
-
 ## The standing rules
-
-Every command below cites these rather than restating them. Two independently-worded copies of one rule is
-the drift this design exists to prevent.
 
 ### One active feature
 
 > **At most one roadmap entry is `active` in a working tree. Any command that sets the marker checks this
 > first.**
 
-`/feature-plan --activate` and `/feature-implement` both check it. Planning is *not* activation — several
-features may hold plans at once, and that is what makes planning ahead possible.
+Planning is *not* activation — several features may hold plans at once, and that is what makes planning
+ahead possible.
 
 Under [`git.md`](git.md)'s worktree answer each feature sets the marker in its own tree, and the marker
 never reaches the default branch — `/feature-close` removes the entry before the branch merges. What is in
@@ -96,8 +82,7 @@ observation that a worktree exists.**
 > **If you would want a `history.md` row for it, it is a feature — use the roadmap flow.
 > If you would not, it is a task — use `/orchestrate`.**
 
-`/orchestrate` is the ad-hoc escape hatch, not the way to skip planning. It refuses anything larger than a
-commit-sized unit and anything an existing roadmap entry already covers.
+`/orchestrate` is the ad-hoc escape hatch, not the way to skip planning.
 
 ### Nothing stages, commits, branches or pushes on your own initiative
 
@@ -256,16 +241,9 @@ Nothing is cached, parsed by a script, or generated. Hand-editing a ledger row c
 immediately, with no regeneration step. `check` validates shape and answers no workflow question — delete
 it and every answer here is unchanged.
 
-### Commands live in one file
-
-`verify.md` is the only file in this project that names a verification command — not a skill, not an agent
-prompt, not a role file. A hardcoded stack rots the moment the project changes shape, and a second copy
-rots faster.
-
 ## Phase status
 
-Inside a plan, phase status lives in that document's status ledger **and nowhere else**. Not in a separate
-file, not in a TODO list, not in a commit message.
+Inside a plan, phase status lives in that document's status ledger **and nowhere else**.
 
 To pick the next phase: take the **lowest-numbered phase that is not `done` and whose `Depends on` entries
 are all `done`.** State which one you picked before starting. If it is already `in progress`, read its Note
@@ -294,117 +272,10 @@ end state.
 
 ## The gates
 
-Any command that lands code runs two gates, in order.
-
-**Gate 1 — verification.** Read [`verify.md`](verify.md) and run **every section above *Not run by Gate
-1*, in order** — Lint → Typecheck → Build → Test first, then anything that file adds after them. Those four
-are the headings every project has, not the whole of what one checks: an end-to-end run, an accessibility
-suite or a size budget that is cheap enough to run on every phase is a section like any other, and a
-project that has one with nowhere to write it down is a project where this gate reports green for a change
-that broke it. Never carry a copy of those commands and never invent one. A missing section is skipped, never
-faked. Exit 0 is the verdict regardless of what any summary text claims. If `verify.md` does not exist, stop
-and say so.
-
-**Gate 1 leaves a record, not a claim.** The commit that carries the work ends with one line per section,
-`Gate-1: <section> exit <code>` or `Gate-1: <section> skipped`, then `Gate-1-Tree: <hash>`: `git write-tree`
-once the change is staged, the tree that commit holds when it is made. Where the user commits, hand them
-the `Gate-1:` lines for their message. **Before `/feature-close` or `/orchestrate --pr` pushes**, every
-commit not on the remote's default branch, merges and the commits `/feature-close` makes itself aside,
-carries `Gate-1:` lines with every exit `0`, and any `Gate-1-Tree:` lines include its own tree; a commit
-rewritten since holds what the gate never ran on. Otherwise stop and name the commits. One made by hand is
-among them, since this push would publish it as gated; an override is the user's. Merging the default
-branch in keeps every record whole. After a rebase, re-run Gate 1 at each named commit and reword its
-record, which keeps the tree; on a pushed branch that is a rewrite, asked for by name. No hook does this:
-a person's own push is theirs.
-
-**Gate 2 — review.** Dispatch per [`executors.md`](executors.md). Every verdict needs concrete evidence —
-file paths, command output — and every item in it is **blocking or it is not.** A `FAIL` is looped back on.
-Cap: two loops, then the phase goes `blocked` and the run escalates; a test-only fix is made in-host first. **Escalating is not a substitute for
-recording** — the conversation ends, the ledger does not, so the row is written before the hand-back.
-
-## What happens to a defect the gate found
-
-A review produces two kinds of thing, and the difference is the only one that matters: **does it block this
-phase, or not.** There is no severity scale and no second status vocabulary — a phase has four states, they
-are the four in the ledger, and **nothing below adds to them**: the file this section ends up describing
-holds no status, gates nothing, and is read by no command.
-
-### A defect this work put there is never filed
-
-**Ask where a defect came from before its kind.** *This work* is the feature, any phase of it, or the one
-`/orchestrate` change.
-
-| The defect | It |
-|---|---|
-| **this work put it there** | **blocks**, whatever the reviewer called it. A rule in it a regression could break with the suite green is a test this phase writes |
-| **it was there before**, in a file this phase changes, and the fix is one targeted edit needing no new decision | **blocks** too. If the fix grows or one loop does not settle it, back it out, judge it as below: it never holds the phase |
-| **anything else** | is judged as below |
-
-**A blocking item has three ends, and the run that found it picks one before it reports:**
-
-| End | When | Where the record lives |
-|---|---|---|
-| **fixed** | the loopback fixes it and the gate re-passes | nowhere — there is nothing left to record |
-| **`blocked`** | the gate's cap stood, or it cannot be fixed in this phase | the phase's own ledger row: status `blocked`, the reason in its Note |
-| **filed** | it is real work that outlives this phase, and it was there before | a bug, or a backlog entry — see *A bug is not a backlog entry* |
-
-**A non-blocking observation has two ends, and kind decides which** — not size, and not how interesting it
-was to find:
-
-| End | When | Where the record lives |
-|---|---|---|
-| **a bug** | it is a real defect that was there before, and it is user-visible or a regression would land green — the gates pass and the defect ships anyway | wherever this project already files bugs |
-| **a backlog entry** | it is not a defect, and it is work you would want a `history.md` row for | the backlog, added by `/roadmap` |
-| **a note** | anything else | `notes.md` in this branch's working tree, until the branch ends |
-
-### A bug is not a backlog entry
-
-**The backlog is a list of features** — work you would want a `history.md` row for. A defect is not one,
-however real it is.
-
-**A bug goes wherever this project already files bugs**, carrying this project's own labels. The workflow
-does not rank it or carry it, and only `/roadmap`'s print counts it: [`tracking.md`](tracking.md) adds
-one bit to an issue and branches on nothing else, and a bug is outside that bit. **Do not apply the backlog label to it.**
-
-> **A gate never applies the backlog label.** That label is what `/roadmap` writes, and that command
-> applies the worth-adopting test first — *would you want a history row for it* — then writes what an entry
-> needs to be ranked. A gate that labels an issue itself has appended to the backlog while skipping the one
-> test that decides whether it belongs there, and produced an entry missing what the ranking reads. Where a
-> finding really is a feature, **run `/roadmap` and let it decide.**
-
-**Nothing enters the backlog except through `/roadmap`.** `/tracking-migrate` and `/feature-plan` also
-write the label, and both only move or divide what `/roadmap` has already admitted.
-
-**This is the third category the loop had no word for.** A feature is planned and gets a history row; a
-task is `/orchestrate`'s and is not written down at all; a bug is recorded and is neither.
-
-### `notes.md`
-
-**`notes.md` is branch-local, advisory and disposable.** The first note that needs it creates it; it is
-never installed and there is no stub. **Nothing reads it** — no gate consults it, no command parses it, no
-refusal turns on it, and `check` has no rule about it. It carries no severities, no ids and no statuses,
-because nothing tracks the state of something nothing acts on.
-
-> **`/feature-close` deletes it whole** — no triage, no dispositions, no sweep. Anything that should
-> outlive the branch was promoted to an issue while the branch was alive. **This is the entire bound:** the
-> file cannot accumulate across features because it does not survive one, which is a property of the
-> lifecycle rather than a rule somebody has to keep.
-
-**The ledger is the record, because it is already the record.** A row opens to `in progress` before any
-code and closes to `done`, `in progress` or `blocked` when the phase ends, so a session that dies mid-gate
-has already written where the phase stands.
-
-> **A defect found against a phase that is already `done` sets that phase back to `blocked`**, with the
-> reason in its Note. Do not record it elsewhere and leave the row claiming `done`. If it is larger than
-> the feature, it is an issue instead, and the row stays as it is. **Where a later phase's gate finds
-> it, that gate's loopback fixes it instead**, and that row stays `done`.
-
-**Nothing accumulates across features.** A `blocked` row is archived with its plan at `/feature-close`,
-`notes.md` is deleted there, and an issue was never this feature's to carry.
-
-**`/orchestrate` has no ledger**, so a capped gate there hands the work back: it stays in the working tree,
-the report says what failed, and anything still worth doing becomes an issue. **It writes no `notes.md`** —
-it has no close, so nothing would ever delete one.
+> **Any command that lands code runs two gates, in order — Gate 1, verification, then Gate 2, review — and
+> a phase is `done` only when both passed.** How each one runs, the record Gate 1 leaves, the loopback cap
+> and what happens to a defect either one finds are in [`gates.md`](gates.md), which every command that runs
+> a gate or pushes what one gated reads first.
 
 ## What happens to a question the plan could not settle
 
@@ -415,12 +286,13 @@ whatever it makes untrue in the documentation is fixed by it.
 
 **What is still open at the retirement is an owner check** — an item no gate can close, because it needs a
 person. **It is not a defect**, and it is not a backlog entry: nothing is known to be wrong, and nobody who
-could say has looked.
+could say has looked. **An item an agent can answer with the browsers and tools it has here is not one**:
+the agent runs it with what [`verify.md`](verify.md) names, and only what needs the person themselves is
+left.
 
 > **Every one of them gets an end before `/feature-close` writes anything** — answered, filed or waived,
 > picked by the user item by item. A feature never retires with its open questions archived into a document
 > no command opens again.
 
 **The ends, what each one writes, and where a filed check goes are `/feature-close`'s**, which is the only
-command that reads §9 after activation. The destination for a filed one is the shelf *A bug is not a
-backlog entry* already names, and the kind is not a bug.
+command that reads §9 after activation.

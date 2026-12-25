@@ -20,6 +20,7 @@ the standing rules, and every command cites it rather than restating it.
 | `/release` | consumes the notes waiting on the default branch into a release pull request — the one command that bumps, and only when typed |
 | `/prototype` | a throwaway HTML/CSS mockup under `prototypes/` — no gates, no ledger, no application code |
 | `/onboard` | fills in this project's own stubs — `verify.md`, `executors.md`, `git.md`, `tracking.md`, `release.md`, `stack.md` — adopting what an existing `AGENTS.md` already said |
+| `/vision` | interviews the owner and writes `context/vision.md`, what the project is for, each entry `settled` or `exploring` |
 | `/tracking-migrate` | moves existing entries, drafts and plans onto the substrate `tracking.md` names — after `/onboard` sets it, never instead |
 
 | Read | For |
